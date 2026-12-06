@@ -14,6 +14,8 @@ const good = {
   background: "fundo.html",
   permissions: ["overlay", "shortcuts"],
   theme: "eve",
+  shares: ["eve.precos"],
+  listens: ["eve.sistema"],
 };
 
 const errorsOf = (value: unknown) => {
@@ -78,5 +80,12 @@ describe("manifesto.schema.json", () => {
     expect(schema.required.sort()).toEqual(["description", "game", "id", "interface", "name", "panels", "permissions", "version"]);
     expect(schema.properties.permissions!.items!.enum).toEqual(PERMISSION_NAMES);
     expect(Object.keys(schema.properties.panels!.items!.properties!).sort()).toEqual(Object.keys(good.panels[0]!).sort());
+  });
+
+  it("shares e listens: listas de chaves sem repetir", () => {
+    expect(validateManifest({ ...good, shares: ["eve.intel-systems"], listens: ["eve.around"] }).ok).toBe(true);
+    expect(errorsOf({ ...good, shares: "eve.x" })).toContain("shares: uma lista de chaves");
+    expect(errorsOf({ ...good, listens: ["Eve.X"] })).toContain("listens[0]: minúsculas e números, separados por ponto ou hífen");
+    expect(errorsOf({ ...good, shares: ["a", "a"] })).toContain("shares: repetida");
   });
 });

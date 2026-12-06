@@ -51,6 +51,52 @@ panel.send({ contagem: 3 }, "notas"); // da página de fundo para o painel "nota
 A página de fundo é a mesma coisa sem tela: `connectPanel({ autoHeight: false })`, e o vigia manda o que achar aos
 painéis e à interface pelo `send` com `to`.
 
+### Partilha entre addons
+
+Dois pedidos o próprio kit do host atende, sem passar pelo `onRequest` de quem hospeda:
+
+| `name` | `data` | O que faz |
+| --- | --- | --- |
+| `shared.publish` | `{ key, value }` | Publica `value` na chave. Recusado se a chave não está em `shares` do manifesto. |
+| `shared.listen` | `{ key }` | Assina a chave. Recusado se ela não está em `listens`. A resposta traz `{ value }` com o último valor, ou `null`. |
+
+Cada publicação chega a quem assinou como `data` com `from: "shared:<chave>"`, só nos addons do mesmo `game`. O SDK
+esconde isso: `panel.share(chave, valor)` e `panel.onShared(chave, ouvinte)`, e os ouvintes do `onData` não recebem
+as partilhas.
+
+```ts
+panel.share("eve.intel-systems", ["Jita", "Perimeter"]); // no addon que declarou em shares
+panel.onShared("eve.intel-systems", (sistemas) => marcar(sistemas)); // no que declarou em listens
+```
+
+### Pedidos que um host atende
+
+O kit não fixa os pedidos além dos de partilha: cada host diz o que oferece. Estes são os nomes que os addons de jogo
+usam hoje, com a permissão que o host exige. Os avisos que o host manda depois (uma tecla apertada, um evento do
+servidor) chegam como `data` com `from: "host"` e um campo `kind`.
+
+| `name` | `data` | Permissão | O que devolve ou avisa |
+| --- | --- | --- | --- |
+| `app` | — | — | `{ insideApp, version, overlay }`: se a página está num app, a versão dele e se ele tem a janela sobre o jogo. |
+| `user` | — | — | `{ id, communities, providers, modules }`: quem é a pessoa e o que ela tem. |
+| `user.channel` | `{ channelId }` | — | `{ name }` da sala de voz. |
+| `locale` | — | — | O idioma (`pt-BR`, `en`, `es`); a troca chega como `{ kind: "locale", locale }`. |
+| `api` | `{ method, path, body? }` | — | A resposta da API do host. Só os caminhos que o host liberou para addons; o resto é recusado. |
+| `realtime.subscribe` | `{ event }` | — | Avisos `{ kind: "realtime", event, payload }` dos eventos que o host liberou. |
+| `realtime.addonSend` | `{ channelId, applicationId, payload }` | — | Repassa à sala de voz; `true` se saiu. |
+| `voice.subscribe` | — | — | O estado da voz agora; a mudança chega como `{ kind: "voice", state }`. |
+| `notify.sound` | — | — | Toca o som de aviso do host. |
+| `account.connectEveStandings` | — | — | Abre a autorização dos standings do EVE pelo host; `{ params }` na volta, ou `null`. |
+| `shortcuts.get` / `shortcuts.set` | `{ id, accelerator }` | `shortcuts` | Os atalhos que a pessoa guardou no host, e a troca de um. |
+| `shortcuts.recording` | `{ recording }` | `shortcuts` | Pausa os atalhos do host enquanto a pessoa grava um. |
+| `shortcuts.listen` / `shortcuts.stop` | `{ kind, accelerators }` | `shortcuts` | Cada aperto chega como `{ kind: "shortcut", id: kind, index }`. |
+| `clipboard.listen` / `clipboard.stop` | `{ accelerators, auto }` | `clipboard.onShortcut` | O texto copiado a cada aperto: `{ kind: "clipboard", text, auto }`; o segundo atalho, `{ kind: "clipboard.report" }`. |
+| `game.chatLogs.read` | `{ channels, game? }` | `game.chatLogs` (e `game.gameLogs` com `game`) | As linhas novas dos canais pedidos e, com `game`, os avisos do log do jogo. |
+| `game.chatLogs.folder` | `{ choose? }` | `game.chatLogs` | A pasta dos logs; `choose` deixa a pessoa escolher outra. |
+| `game.windows.open` / `game.windows.close` | `{ accelerators }` | `game.windows` | Abre e fecha as miniaturas das janelas do jogo. |
+
+O host confere a permissão com o manifesto que **ele** instalou para aquele addon, nunca com o que a mensagem diz.
+
 ## Motor ↔ host
 
 ### Do host para o motor
@@ -125,3 +171,7 @@ O layout guarda, por painel, `x` e `y` em frações de 0 a 1 do espaço livre, o
 Quando o motor abre direto numa janela do app (Electron, por exemplo), o preload expõe `window.overlayBridge` com
 `send(message)` e `listen(listener)`. O motor usa a ponte no lugar do `postMessage`, e o app confere quem é quem do
 lado dele. As mensagens são as mesmas.
+
+O mesmo vale para a interface e a página de fundo de um addon que o app abre numa janela própria: sem página-mãe e sem
+quem a abriu, o `connectPanel` usa a ponte se ela existir. O app sabe de que addon é a janela (foi ele que abriu, na
+origem do addon) e confere a permissão de cada pedido antes de passá-lo adiante.

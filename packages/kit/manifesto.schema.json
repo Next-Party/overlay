@@ -15,6 +15,8 @@
     "interface": { "$ref": "#/$defs/url" },
     "background": { "$ref": "#/$defs/url", "description": "Página sem tela que o host mantém aberta e escondida enquanto o addon está instalado (os vigias)." },
     "theme": { "$ref": "#/$defs/kebab" },
+    "shares": { "$ref": "#/$defs/shareKeys", "description": "Chaves que o addon publica para os outros addons do mesmo jogo." },
+    "listens": { "$ref": "#/$defs/shareKeys", "description": "Chaves de outros addons do mesmo jogo que o addon quer receber." },
     "permissions": {
       "type": "array",
       "uniqueItems": true,
@@ -49,6 +51,12 @@
   },
   "$defs": {
     "kebab": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "shareKeys": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 32,
+      "items": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$" }
+    },
     "url": {
       "description": "https, http só em localhost/127.0.0.1 ou caminho relativo ao manifesto.",
       "type": "string",

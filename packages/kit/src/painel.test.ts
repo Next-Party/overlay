@@ -100,4 +100,43 @@ describe("connectPanel", () => {
     expect(panel.standalone).toBe(true);
     expect(self.posted).toEqual([]);
   });
+
+  it("sem mãe nem quem abriu, fala pela ponte do app", async () => {
+    vi.useRealTimers();
+    const self = fakeWindow(document);
+    self.parent = self;
+    const heard = new Set<(message: unknown) => void>();
+    const sent: unknown[] = [];
+    (self as unknown as { overlayBridge: unknown }).overlayBridge = {
+      send: (message: unknown) => sent.push(message),
+      listen: (listener: (message: unknown) => void) => {
+        heard.add(listener);
+        return () => heard.delete(listener);
+      },
+    };
+    const panel = connectPanel({ window: asWindow(self), autoHeight: false, allowedOrigins: ["https://nao.importa"] });
+    expect(panel.standalone).toBe(false);
+    expect(sent[0]).toEqual({ overlay: 1, type: "ready" });
+    for (const listener of heard) listener({ ...init, role: "interface", panel: "interface" });
+    expect(panel.info?.role).toBe("interface");
+
+    const value = vi.fn();
+    const data = vi.fn();
+    panel.onData(data);
+    panel.onShared("demo.sistemas", value);
+    const listen = sent.at(-1) as { id: string; name: string; data: unknown };
+    expect(listen).toMatchObject({ type: "request", name: "shared.listen", data: { key: "demo.sistemas" } });
+    for (const listener of heard) listener({ overlay: 1, type: "reply", id: listen.id, ok: true, data: { value: ["Jita"] } });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(value).toHaveBeenCalledWith(["Jita"]);
+    // A partilha não chega aos ouvintes comuns.
+    for (const listener of heard) listener({ overlay: 1, type: "data", data: ["Amarr"], from: "shared:demo.sistemas" });
+    expect(value).toHaveBeenLastCalledWith(["Amarr"]);
+    expect(data).not.toHaveBeenCalled();
+
+    panel.share("demo.rota", 1);
+    expect(sent.at(-1)).toMatchObject({ type: "request", name: "shared.publish", data: { key: "demo.rota", value: 1 } });
+    panel.close();
+  });
 });

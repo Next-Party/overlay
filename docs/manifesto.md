@@ -35,6 +35,8 @@ Schema) e a regra completa em `validateManifest` ([`packages/kit/src/manifesto.t
 | `background` | não | A página de fundo (veja abaixo). |
 | `permissions` | sim | O que o addon pede ao host (veja abaixo). Lista vazia se não pede nada. |
 | `theme` | não | O tema padrão, pelo id da pasta em `temas/`. A pessoa pode trocar. |
+| `shares` | não | As chaves que o addon publica para os outros addons do mesmo jogo (veja abaixo). |
+| `listens` | não | As chaves de outros addons do mesmo jogo que o addon quer receber. |
 
 Cada painel:
 
@@ -66,6 +68,24 @@ senha são recusados: rodariam fora da origem do addon.
 
 As três usam `connectPanel` de `@overlay/kit/painel`. Os dados entre elas sempre passam pelo host e nunca cruzam de
 um addon para outro (veja [protocolo.md](protocolo.md)).
+
+## Partilha entre addons do mesmo jogo
+
+Um addon pode precisar do que outro sabe: o de rota marca os sistemas que o de intel ouviu citar; o de ameaças usa
+"onde o jogador está", que o de intel acompanha. Cada addon declara o que publica e o que ouve:
+
+```json
+{ "id": "intel", "game": "eve-online", "shares": ["eve.intel-systems", "eve.around"] }
+{ "id": "rotas", "game": "eve-online", "listens": ["eve.intel-systems"] }
+```
+
+- A chave tem minúsculas e números, em partes separadas por ponto ou hífen (até 64 letras, até 32 por lista).
+- O host só aceita a publicação de uma chave que está em `shares` e só a entrega a quem a tem em `listens`.
+- Nunca cruza de um jogo para outro, e quem instala vê nas duas listas o que sai de um addon para outro.
+- Quem assina depois recebe o último valor publicado.
+
+No código, `panel.share(chave, valor)` publica e `panel.onShared(chave, ouvinte)` recebe (veja
+[protocolo.md](protocolo.md)).
 
 ## Permissões
 

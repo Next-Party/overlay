@@ -32,13 +32,25 @@ export interface Manifest {
   permissions: Permission[];
   /** O tema padrão do addon, pelo id da pasta em temas/. A pessoa pode trocar. */
   theme?: string;
+  /**
+   * As chaves que este addon publica para os outros addons do mesmo jogo (ex.: "eve.intel-systems"). Sem a chave aqui,
+   * o host recusa a publicação: quem instala vê o que sai de um addon para outro.
+   */
+  shares?: string[];
+  /** As chaves de outros addons do mesmo jogo que este addon quer receber. Sem a chave aqui, nada chega. */
+  listens?: string[];
 }
 
 export type Validation<T> = { ok: true; value: T } | { ok: false; errors: string[] };
 
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
-const MANIFEST_KEYS = ["id", "name", "game", "description", "version", "interface", "panels", "background", "permissions", "theme"];
+const MANIFEST_KEYS = ["id", "name", "game", "description", "version", "interface", "panels", "background", "permissions", "theme", "shares", "listens"];
+/** Chave de partilha: minúsculas e números, em partes separadas por ponto ou hífen ("eve.intel-systems"). */
+const SHARE_KEY = /^[a-z0-9]+([.-][a-z0-9]+)*$/;
+
+/** Chaves demais numa lista viram um canal aberto entre addons. */
+export const MAX_SHARE_KEYS = 32;
 const PANEL_KEYS = ["id", "name", "url", "width", "position"];
 
 /** Nomes das outras páginas do addon nas mensagens (`to`): nenhum painel pode usar. */
@@ -46,6 +58,10 @@ export const RESERVED_PANEL_IDS = ["background", "interface"];
 
 /** Painéis demais num addon só viram uma tela cheia de iframes. */
 export const MAX_PANELS = 16;
+
+export function isShareKey(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 64 && SHARE_KEY.test(value);
+}
 
 export function isKebab(value: unknown, max = 64): value is string {
   return typeof value === "string" && value.length <= max && KEBAB.test(value);
@@ -125,6 +141,20 @@ export function validateManifest(value: unknown): Validation<Manifest> {
   if (!isAddonUrl(value.interface)) errors.push("interface: https, http local ou caminho relativo");
   if (value.background !== undefined && !isAddonUrl(value.background)) errors.push("background: https, http local ou caminho relativo");
   if (value.theme !== undefined && !isKebab(value.theme)) errors.push("theme: o id de um tema, em kebab-case");
+
+  for (const field of ["shares", "listens"] as const) {
+    const keys = value[field];
+    if (keys === undefined) continue;
+    if (!Array.isArray(keys)) {
+      errors.push(`${field}: uma lista de chaves`);
+      continue;
+    }
+    if (keys.length > MAX_SHARE_KEYS) errors.push(`${field}: no máximo ${MAX_SHARE_KEYS}`);
+    keys.forEach((key, index) => {
+      if (!isShareKey(key)) errors.push(`${field}[${index}]: minúsculas e números, separados por ponto ou hífen`);
+    });
+    if (new Set(keys).size !== keys.length) errors.push(`${field}: repetida`);
+  }
 
   const permissions = value.permissions;
   if (!Array.isArray(permissions)) {

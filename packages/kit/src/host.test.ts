@@ -125,6 +125,82 @@ describe("createHost", () => {
   });
 });
 
+describe("partilhas entre addons", () => {
+  const panels = installedPanels(manifest, "https://addons.example/demo/manifesto.json");
+  const addons = [
+    { id: "demo", game: "demo", shares: ["demo.sistemas"], listens: [] },
+    { id: "rota", game: "demo", shares: [], listens: ["demo.sistemas"] },
+    { id: "curioso", game: "demo", shares: [], listens: [] },
+    { id: "outro-jogo", game: "outro", shares: [], listens: ["demo.sistemas"] },
+  ];
+
+  function page(host: ReturnType<typeof createHost>, addon: string) {
+    const self = fakeWindow();
+    const target = fakeWindow();
+    const link = connectPage({ target: asWindow(target), url: `https://addons.example/${addon}/fundo.html`, addon, role: "background", permissions: [], theme: {}, self: asWindow(self) });
+    host.attachPage(link);
+    const say = (data: unknown) => self.deliver(target, "https://addons.example", data);
+    say({ overlay: 1, type: "ready" });
+    return { link, target, say, last: () => (target.posted.at(-1)?.data ?? null) as Record<string, unknown> | null };
+  }
+
+  it("leva só a chave declarada, só ao mesmo jogo, e guarda o último valor", async () => {
+    const { transport } = fakeTransport();
+    const onRequest = vi.fn();
+    const host = createHost({ transport, panels, theme: {}, storage: localStorageLayout(), addons, onRequest });
+    const rota = page(host, "rota");
+    const outro = page(host, "outro-jogo");
+    const curioso = page(host, "curioso");
+    const demo = page(host, "demo");
+
+    rota.say({ overlay: 1, type: "request", id: "1", name: "shared.listen", data: { key: "demo.sistemas" } });
+    outro.say({ overlay: 1, type: "request", id: "1", name: "shared.listen", data: { key: "demo.sistemas" } });
+    curioso.say({ overlay: 1, type: "request", id: "1", name: "shared.listen", data: { key: "demo.sistemas" } });
+    await flush();
+    expect(rota.last()).toMatchObject({ type: "reply", id: "1", ok: true, data: null });
+    expect(curioso.last()).toMatchObject({ type: "reply", id: "1", ok: false });
+
+    demo.say({ overlay: 1, type: "request", id: "2", name: "shared.publish", data: { key: "demo.sistemas", value: ["Jita"] } });
+    await flush();
+    expect(rota.target.posted.some(({ data }) => (data as { from?: string }).from === "shared:demo.sistemas")).toBe(true);
+    expect(rota.target.posted.find(({ data }) => (data as { type: string }).type === "data")?.data).toEqual({ overlay: 1, type: "data", data: ["Jita"], from: "shared:demo.sistemas" });
+    // Outro jogo e quem não declarou não recebem.
+    expect(outro.target.posted.some(({ data }) => (data as { type: string }).type === "data")).toBe(false);
+    expect(curioso.target.posted.some(({ data }) => (data as { type: string }).type === "data")).toBe(false);
+    // O kit atende sozinho: nada vai ao onRequest.
+    expect(onRequest).not.toHaveBeenCalled();
+
+    // Publicar chave fora de shares é recusado.
+    rota.say({ overlay: 1, type: "request", id: "3", name: "shared.publish", data: { key: "demo.sistemas", value: [] } });
+    await flush();
+    expect(rota.last()).toMatchObject({ type: "reply", id: "3", ok: false });
+
+    // Quem assina depois recebe o último valor na resposta.
+    const tarde = page(host, "rota");
+    tarde.say({ overlay: 1, type: "request", id: "4", name: "shared.listen", data: { key: "demo.sistemas" } });
+    await flush();
+    expect(tarde.last()).toMatchObject({ type: "reply", id: "4", ok: true, data: { value: ["Jita"] } });
+
+    // A página que saiu não recebe mais.
+    host.detachPage(rota.link);
+    const before = rota.target.posted.length;
+    demo.say({ overlay: 1, type: "request", id: "5", name: "shared.publish", data: { key: "demo.sistemas", value: ["Amarr"] } });
+    await flush();
+    expect(rota.target.posted).toHaveLength(before);
+  });
+
+  it("painel assina pelo motor e recebe como data", async () => {
+    const { transport, sent, receive } = fakeTransport();
+    const host = createHost({ transport, panels, theme: {}, storage: localStorageLayout(), addons: [{ id: "demo", game: "demo", shares: ["demo.sistemas"], listens: ["demo.sistemas"] }] });
+    receive({ type: "request", panel: "demo/a", addon: "demo", permissions: [], id: "r1", name: "shared.listen", data: { key: "demo.sistemas" } });
+    await flush();
+    const fundo = page(host, "demo");
+    fundo.say({ overlay: 1, type: "request", id: "1", name: "shared.publish", data: { key: "demo.sistemas", value: 3 } });
+    await flush();
+    expect(sent).toContainEqual({ type: "data", panel: "demo/a", data: 3, from: "shared:demo.sistemas" });
+  });
+});
+
 describe("windowTransport", () => {
   it("manda só para a origem do motor e só ouve a janela e a origem dele", () => {
     const self = fakeWindow();

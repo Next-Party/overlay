@@ -44,9 +44,31 @@ export interface HostRequest {
   data: unknown;
 }
 
+/** O que o host precisa saber de cada addon para levar as partilhas: o jogo e as chaves declaradas no manifesto. */
+export interface AddonSharing {
+  id: string;
+  game: string;
+  shares: string[];
+  listens: string[];
+}
+
+export function sharingOf(manifest: Manifest): AddonSharing {
+  return { id: manifest.id, game: manifest.game, shares: manifest.shares ?? [], listens: manifest.listens ?? [] };
+}
+
+/**
+ * Os pedidos que o próprio kit atende, sem passar pelo `onRequest`: publicar uma chave e assinar uma chave de outro
+ * addon do mesmo jogo. O dado chega como `data` com `from: "shared:<chave>"`.
+ */
+export const SHARED_PUBLISH = "shared.publish";
+export const SHARED_LISTEN = "shared.listen";
+export const SHARED_FROM_PREFIX = "shared:";
+
 export interface HostOptions {
   transport: Transport;
   panels: InstalledPanel[];
+  /** O jogo e as partilhas de cada addon instalado. Sem a entrada do addon, ele não publica nem recebe nada. */
+  addons?: AddonSharing[];
   theme: ThemeVariables;
   shortcuts?: Shortcuts;
   storage?: LayoutStorage;
@@ -60,12 +82,15 @@ export interface HostOptions {
 
 export interface Host {
   setPanels(panels: InstalledPanel[]): void;
+  setAddons(addons: AddonSharing[]): void;
   setTheme(theme: ThemeVariables): void;
   setMode(mode: { editing: boolean; hidden: boolean }): void;
   /** Manda um dado do host a um painel (`addon/painel`) ou a todos de um addon (`addon/*`). */
   sendData(target: string, data: unknown): void;
   /** Liga a página de fundo ou a interface de um addon, que o host abriu. */
   attachPage(link: PageLink): void;
+  /** A página fechou: para de levar dados a ela. */
+  detachPage(link: PageLink): void;
   destroy(): void;
 }
 
@@ -197,6 +222,11 @@ export function createHost(options: HostOptions): Host {
   let theme = options.theme;
   let mode = { editing: false, hidden: false };
   const pages = new Set<PageLink>();
+  let addons = new Map((options.addons ?? []).map((addon) => [addon.id, addon]));
+  /** Quem assinou cada chave: o painel (pela chave `addon/painel`) ou a página. */
+  const listeners = new Map<string | PageLink, { addon: string; keys: Set<string>; deliver: (data: unknown, from: string) => void }>();
+  /** O último valor de cada chave, por jogo: quem assina depois recebe na hora. */
+  const retained = new Map<string, unknown>();
 
   async function configure(): Promise<void> {
     let layout: string | null = null;
@@ -224,7 +254,43 @@ export function createHost(options: HostOptions): Host {
     }
   }
 
-  async function answer(request: HostRequest, reply: (ok: boolean, data?: unknown, error?: string) => void): Promise<void> {
+  /**
+   * As partilhas entre addons. Só sai o que o manifesto de quem publica declara em `shares`, só chega a quem declara a
+   * mesma chave em `listens`, e nunca de um jogo para outro.
+   */
+  function shared(request: HostRequest, listener: string | PageLink, deliver: (data: unknown, from: string) => void): unknown {
+    const addon = addons.get(request.addon);
+    const body = (typeof request.data === "object" && request.data !== null ? request.data : {}) as { key?: unknown; value?: unknown };
+    const key = typeof body.key === "string" ? body.key : "";
+    if (!addon) throw new Error("addon sem partilhas");
+    if (request.name === SHARED_PUBLISH) {
+      if (!addon.shares.includes(key)) throw new Error(`"${key}" não está em shares`);
+      retained.set(`${addon.game}
+${key}`, body.value);
+      for (const entry of listeners.values()) {
+        const other = addons.get(entry.addon);
+        if (other?.game === addon.game && other.listens.includes(key) && entry.keys.has(key)) entry.deliver(body.value, SHARED_FROM_PREFIX + key);
+      }
+      return undefined;
+    }
+    if (!addon.listens.includes(key)) throw new Error(`"${key}" não está em listens`);
+    const entry = listeners.get(listener) ?? { addon: addon.id, keys: new Set<string>(), deliver };
+    entry.keys.add(key);
+    listeners.set(listener, entry);
+    const last = retained.get(`${addon.game}
+${key}`);
+    return last === undefined ? null : { value: last };
+  }
+
+  async function answer(request: HostRequest, reply: (ok: boolean, data?: unknown, error?: string) => void, listener?: { id: string | PageLink; deliver: (data: unknown, from: string) => void }): Promise<void> {
+    if ((request.name === SHARED_PUBLISH || request.name === SHARED_LISTEN) && listener) {
+      try {
+        reply(true, shared(request, listener.id, listener.deliver));
+      } catch (error) {
+        reply(false, undefined, error instanceof Error ? error.message : "recusado");
+      }
+      return;
+    }
     if (!options.onRequest) {
       reply(false, undefined, "o host não atende pedidos");
       return;
@@ -257,8 +323,11 @@ export function createHost(options: HostOptions): Host {
         const panel = panels.find((item) => item.key === message.panel);
         if (!panel) return;
         // As permissões valem as do host, não as que a mensagem diz.
-        void answer({ addon: panel.addon, from: panel.key, permissions: panel.permissions, name: message.name, data: message.data }, (ok, data, error) =>
-          options.transport.send(error === undefined ? { type: "reply", panel: panel.key, id: message.id, ok, data } : { type: "reply", panel: panel.key, id: message.id, ok, data, error }),
+        void answer(
+          { addon: panel.addon, from: panel.key, permissions: panel.permissions, name: message.name, data: message.data },
+          (ok, data, error) =>
+            options.transport.send(error === undefined ? { type: "reply", panel: panel.key, id: message.id, ok, data } : { type: "reply", panel: panel.key, id: message.id, ok, data, error }),
+          { id: panel.key, deliver: (data, from) => options.transport.send({ type: "data", panel: panel.key, data, from }) },
         );
       }
     }
@@ -267,7 +336,12 @@ export function createHost(options: HostOptions): Host {
   return {
     setPanels(next) {
       panels = next;
+      // Painel que saiu não recebe mais partilha.
+      for (const id of listeners.keys()) if (typeof id === "string" && !next.some((panel) => panel.key === id)) listeners.delete(id);
       void configure();
+    },
+    setAddons(next) {
+      addons = new Map(next.map((addon) => [addon.id, addon]));
     },
     setTheme(next) {
       theme = next;
@@ -288,11 +362,20 @@ export function createHost(options: HostOptions): Host {
       link.bind({
         send: (data, to) => route(link.addon, link.role, to, data),
         request: (id, name, data) =>
-          void answer({ addon: link.addon, from: link.role, permissions: link.permissions, name, data }, (ok, value, error) => link.reply(id, ok, value, error)),
+          void answer({ addon: link.addon, from: link.role, permissions: link.permissions, name, data }, (ok, value, error) => link.reply(id, ok, value, error), {
+            id: link,
+            deliver: (value, from) => link.sendData(value, from),
+          }),
       });
+    },
+    detachPage(link) {
+      pages.delete(link);
+      listeners.delete(link);
+      link.close();
     },
     destroy() {
       stop();
+      listeners.clear();
       for (const page of pages) page.close();
       pages.clear();
     },
