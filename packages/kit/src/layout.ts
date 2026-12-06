@@ -1,0 +1,139 @@
+/**
+ * Onde cada painel fica e como aparece. A posição é fração do espaço livre (0 = encostado à esquerda ou em cima,
+ * 1 = à direita ou embaixo), não pixel: o mesmo layout vale em qualquer monitor e resolução.
+ */
+export interface PanelLayout {
+  x: number;
+  y: number;
+  /** Tamanho em %, de 60 a 200. */
+  scale: number;
+  /** Opacidade do fundo em %, de 10 a 100. */
+  opacity: number;
+  visible: boolean;
+  /** Travado: não arrasta nem muda de tamanho. */
+  locked: boolean;
+}
+
+/** O layout de todos os painéis, pela chave `addon/painel`. */
+export type Layout = Record<string, PanelLayout>;
+
+export const LAYOUT_LIMITS = { x: [0, 1], y: [0, 1], scale: [60, 200], opacity: [10, 100] } as const;
+
+/** O jeito padrão; o lugar padrão vem do manifesto. */
+export const DEFAULT_LOOK = { scale: 100, opacity: 80, visible: true, locked: false } as const;
+
+/** O passo das setas do teclado no editor. */
+export const NUDGE_STEP = 0.02;
+
+export const PANEL_ARROWS: Record<string, { x: number; y: number }> = {
+  ArrowLeft: { x: -NUDGE_STEP, y: 0 },
+  ArrowRight: { x: NUDGE_STEP, y: 0 },
+  ArrowUp: { x: 0, y: -NUDGE_STEP },
+  ArrowDown: { x: 0, y: NUDGE_STEP },
+};
+
+export function panelKey(addon: string, panel: string): string {
+  return `${addon}/${panel}`;
+}
+
+export function clamp(value: number, [min, max]: readonly [number, number]): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+/**
+ * Lê o layout guardado só para os painéis instalados (`defaults` traz o lugar do manifesto de cada um). Cada valor
+ * fica dentro do limite, e o que vier estragado volta ao padrão: um layout ruim nunca some com um painel da tela.
+ */
+export function readLayout(raw: string | null, defaults: Record<string, { x: number; y: number }>): Layout {
+  let saved: Record<string, unknown> = {};
+  try {
+    const parsed: unknown = JSON.parse(raw ?? "{}");
+    if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) saved = parsed as Record<string, unknown>;
+  } catch {
+    // Estragado: vale o padrão.
+  }
+  const layout: Layout = {};
+  for (const [key, place] of Object.entries(defaults)) {
+    const panel: PanelLayout = { x: clamp(place.x, LAYOUT_LIMITS.x), y: clamp(place.y, LAYOUT_LIMITS.y), ...DEFAULT_LOOK };
+    const from = saved[key];
+    if (typeof from === "object" && from !== null) {
+      const values = from as Record<string, unknown>;
+      for (const name of ["x", "y", "scale", "opacity"] as const) {
+        const value = values[name];
+        if (typeof value === "number" && Number.isFinite(value)) panel[name] = clamp(value, LAYOUT_LIMITS[name]);
+      }
+      for (const name of ["visible", "locked"] as const) if (typeof values[name] === "boolean") panel[name] = values[name];
+    }
+    layout[key] = panel;
+  }
+  return layout;
+}
+
+/** Junta a mudança e devolve o painel dentro dos limites. */
+export function changePanel(current: PanelLayout, change: Partial<PanelLayout>): PanelLayout {
+  const next = { ...current, ...change };
+  return {
+    ...next,
+    x: clamp(next.x, LAYOUT_LIMITS.x),
+    y: clamp(next.y, LAYOUT_LIMITS.y),
+    scale: Math.round(clamp(next.scale, LAYOUT_LIMITS.scale)),
+    opacity: Math.round(clamp(next.opacity, LAYOUT_LIMITS.opacity)),
+  };
+}
+
+/**
+ * O lugar do painel dentro da área: `left/top` em % e o `translate` do mesmo tanto para trás. Com x = 1 o painel
+ * encosta na direita, qualquer que seja a largura dele ou da tela. O tamanho cresce a partir desse mesmo ponto.
+ */
+export function placePanel({ x, y }: { x: number; y: number }, scale = 1): { left: string; top: string; transform: string; transformOrigin: string } {
+  return {
+    left: `${x * 100}%`,
+    top: `${y * 100}%`,
+    transform: `translate(${-x * 100}%, ${-y * 100}%) scale(${scale})`,
+    transformOrigin: `${x * 100}% ${y * 100}%`,
+  };
+}
+
+interface Size {
+  width: number;
+  height: number;
+}
+
+/** Arrastar: o deslocamento do mouse vira fração do espaço livre (a área menos o painel). */
+export function dragTo(start: { x: number; y: number }, delta: { dx: number; dy: number }, area: Size, panel: Size): { x: number; y: number } {
+  return {
+    x: clamp(start.x + delta.dx / Math.max(1, area.width - panel.width), LAYOUT_LIMITS.x),
+    y: clamp(start.y + delta.dy / Math.max(1, area.height - panel.height), LAYOUT_LIMITS.y),
+  };
+}
+
+/**
+ * Mudar o tamanho pela alça. O painel cresce a partir do ponto em que está preso (`x`), então só a parte do lado da
+ * alça anda com o mouse: com x = 0,25 e a alça à direita, 75% do crescimento fica à direita. A alça fica sempre do
+ * lado mais longe da borda, e essa parte nunca é menor que a metade.
+ */
+export function resizeTo(start: { x: number; scale: number }, dx: number, width: number, side: "left" | "right"): number {
+  const share = Math.max(0.5, side === "right" ? 1 - start.x : start.x);
+  const grown = (side === "right" ? dx : -dx) / share;
+  return Math.round(clamp((start.scale * (width + grown)) / Math.max(1, width), LAYOUT_LIMITS.scale));
+}
+
+/** A alça fica do lado mais longe da borda. */
+export function resizeSide(x: number): "left" | "right" {
+  return x > 0.5 ? "left" : "right";
+}
+
+/** O passo da seta, ou nada se a tecla não é seta ou o painel está travado. */
+export function nudge(panel: PanelLayout, key: string): { x: number; y: number } | null {
+  const arrow = PANEL_ARROWS[key];
+  if (!arrow || panel.locked) return null;
+  return { x: clamp(panel.x + arrow.x, LAYOUT_LIMITS.x), y: clamp(panel.y + arrow.y, LAYOUT_LIMITS.y) };
+}
+
+/**
+ * Onde abrir o cartão de opções, longe do painel: do outro lado da tela ou, com ele no meio, em cima ou embaixo.
+ */
+export function settingsSide({ x, y }: { x: number; y: number }): "left" | "right" | "top" | "bottom" {
+  if (x > 0.3 && x < 0.7) return y > 0.5 ? "top" : "bottom";
+  return x > 0.5 ? "left" : "right";
+}

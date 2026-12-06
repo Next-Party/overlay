@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest";
+import { changePanel, dragTo, nudge, placePanel, readLayout, resizeSide, resizeTo, settingsSide } from "./layout.ts";
+
+const defaults = { "demo/a": { x: 0.5, y: 0.02 }, "demo/b": { x: 0, y: 1 } };
+
+describe("readLayout", () => {
+  it("aceita o salvo dentro dos limites; o resto volta ao padrão", () => {
+    const initial = readLayout(null, defaults);
+    expect(initial["demo/a"]).toEqual({ x: 0.5, y: 0.02, scale: 100, opacity: 80, visible: true, locked: false });
+    for (const raw of ["{estragado", "null", "[]", '{"demo/a":null}', '"texto"']) expect(readLayout(raw, defaults)).toEqual(initial);
+    const saved = readLayout(JSON.stringify({ "demo/a": { x: 3, y: -1, scale: 10, opacity: "50", locked: true, visible: "não" } }), defaults);
+    expect(saved).toEqual({ ...initial, "demo/a": { x: 1, y: 0, scale: 60, opacity: 80, visible: true, locked: true } });
+  });
+
+  it("só traz os painéis instalados: o de um addon removido some", () => {
+    expect(Object.keys(readLayout(JSON.stringify({ "velho/x": { x: 0.3 } }), defaults))).toEqual(["demo/a", "demo/b"]);
+  });
+
+  it("não deixa NaN nem Infinity passarem", () => {
+    expect(readLayout('{"demo/a":{"x":1e999}}', defaults)["demo/a"]!.x).toBe(0.5);
+  });
+});
+
+describe("changePanel", () => {
+  it("junta a mudança e prende nos limites, com tamanho e opacidade inteiros", () => {
+    const start = readLayout(null, defaults)["demo/a"]!;
+    expect(changePanel(start, { scale: 250, opacity: 4.6, x: -2 })).toEqual({ ...start, scale: 200, opacity: 10, x: 0 });
+    expect(changePanel(start, { scale: 123.4 }).scale).toBe(123);
+  });
+});
+
+describe("placePanel", () => {
+  it("põe em % e volta o mesmo tanto, crescendo a partir do mesmo ponto", () => {
+    expect(placePanel({ x: 1, y: 0.25 }, 1.5)).toEqual({ left: "100%", top: "25%", transform: "translate(-100%, -25%) scale(1.5)", transformOrigin: "100% 25%" });
+  });
+});
+
+describe("dragTo", () => {
+  const area = { width: 1100, height: 700 };
+  const panel = { width: 100, height: 100 };
+
+  it("o deslocamento vira fração do espaço livre", () => {
+    expect(dragTo({ x: 0.5, y: 0.5 }, { dx: 100, dy: -60 }, area, panel)).toEqual({ x: 0.6, y: 0.4 });
+  });
+
+  it("não sai da tela", () => {
+    expect(dragTo({ x: 0.9, y: 0.1 }, { dx: 5000, dy: -5000 }, area, panel)).toEqual({ x: 1, y: 0 });
+  });
+
+  it("painel do tamanho da tela não divide por zero", () => {
+    expect(dragTo({ x: 0.5, y: 0.5 }, { dx: 10, dy: 10 }, area, area)).toEqual({ x: 1, y: 1 });
+  });
+});
+
+describe("resizeTo", () => {
+  it("cresce só a parte do lado da alça", () => {
+    // Preso na esquerda (x = 0): a alça à direita leva todo o crescimento.
+    expect(resizeTo({ x: 0, scale: 100 }, 100, 200, "right")).toBe(150);
+    // Preso no meio: metade do crescimento fica de cada lado, então o mouse anda metade.
+    expect(resizeTo({ x: 0.5, scale: 100 }, 50, 200, "right")).toBe(150);
+    // Alça à esquerda: puxar para a esquerda aumenta.
+    expect(resizeTo({ x: 1, scale: 100 }, -100, 200, "left")).toBe(150);
+  });
+
+  it("fica entre 60% e 200%", () => {
+    expect(resizeTo({ x: 0, scale: 100 }, -1000, 200, "right")).toBe(60);
+    expect(resizeTo({ x: 0, scale: 100 }, 5000, 200, "right")).toBe(200);
+  });
+
+  it("a alça fica do lado mais longe da borda", () => {
+    expect(resizeSide(0.2)).toBe("right");
+    expect(resizeSide(0.8)).toBe("left");
+  });
+});
+
+describe("nudge", () => {
+  const panel = readLayout(null, defaults)["demo/b"]!;
+
+  it("cada seta anda 2% e para na borda", () => {
+    expect(nudge(panel, "ArrowRight")).toEqual({ x: 0.02, y: 1 });
+    expect(nudge(panel, "ArrowDown")).toEqual({ x: 0, y: 1 });
+    expect(nudge(panel, "ArrowLeft")).toEqual({ x: 0, y: 1 });
+  });
+
+  it("ignora outra tecla e painel travado", () => {
+    expect(nudge(panel, "a")).toBeNull();
+    expect(nudge({ ...panel, locked: true }, "ArrowUp")).toBeNull();
+  });
+});
+
+describe("settingsSide", () => {
+  it("abre o cartão longe do painel", () => {
+    expect(settingsSide({ x: 0.1, y: 0.5 })).toBe("right");
+    expect(settingsSide({ x: 0.9, y: 0.5 })).toBe("left");
+    expect(settingsSide({ x: 0.5, y: 0.9 })).toBe("top");
+    expect(settingsSide({ x: 0.5, y: 0.1 })).toBe("bottom");
+  });
+});

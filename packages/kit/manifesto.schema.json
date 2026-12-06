@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Next-Party/overlay/blob/main/packages/kit/manifesto.schema.json",
+  "title": "Manifesto de addon do overlay",
+  "description": "O que um addon entrega: quem é, a página própria, os painéis sobre o jogo e as permissões que pede. A regra completa está em validateManifest (packages/kit/src/manifesto.ts).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "game", "description", "version", "interface", "panels", "permissions"],
+  "properties": {
+    "id": { "$ref": "#/$defs/kebab" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "game": { "$ref": "#/$defs/kebab" },
+    "description": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" },
+    "interface": { "$ref": "#/$defs/url" },
+    "background": { "$ref": "#/$defs/url", "description": "Página sem tela que o host mantém aberta e escondida enquanto o addon está instalado (os vigias)." },
+    "theme": { "$ref": "#/$defs/kebab" },
+    "permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["game.chatLogs", "game.gameLogs", "clipboard.onShortcut", "game.windows", "shortcuts", "overlay"]
+      }
+    },
+    "panels": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "url", "width", "position"],
+        "properties": {
+          "id": { "$ref": "#/$defs/kebab" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "url": { "$ref": "#/$defs/url" },
+          "width": { "type": "integer", "minimum": 40, "maximum": 2000 },
+          "position": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["x", "y"],
+            "properties": {
+              "x": { "type": "number", "minimum": 0, "maximum": 1 },
+              "y": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "kebab": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "url": {
+      "description": "https, http só em localhost/127.0.0.1 ou caminho relativo ao manifesto.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    }
+  }
+}

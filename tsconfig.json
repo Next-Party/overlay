@@ -1,0 +1,25 @@
+{
+  // Uma checagem só para o repositório inteiro. Sem saída: o Vite empacota o motor, e os scripts rodam direto no
+  // Node 24, que tira os tipos sozinho. Por isso os imports levam ".ts" e só vale sintaxe que some ao tirar os tipos.
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": ["node", "vite/client"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "exactOptionalPropertyTypes": false,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "skipLibCheck": true
+  },
+  "include": ["packages/*/src", "apps/*/src", "apps/*/demo", "apps/*/vite.config.ts", "scripts", "vitest.config.ts"]
+}

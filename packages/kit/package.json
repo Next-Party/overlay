@@ -1,0 +1,14 @@
+{
+  "name": "@overlay/kit",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "O kit dos addons: manifesto, temas, protocolo e os lados do painel e do host.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./painel": "./src/painel.ts",
+    "./host": "./src/host.ts",
+    "./manifesto.schema.json": "./manifesto.schema.json"
+  }
+}
