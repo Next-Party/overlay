@@ -1,0 +1,32 @@
+/* Neutro: cinza azulado escuro, cantos levemente arredondados e um destaque azul calmo que serve a qualquer jogo. */
+:root {
+  --overlay-font: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --overlay-letter-spacing: 0;
+  --overlay-text: #d7dbe2;
+  --overlay-text-strong: #f4f6f9;
+  --overlay-text-muted: #9aa3b1;
+  --overlay-panel-bg: #10131a;
+  --overlay-surface: #161a22;
+  --overlay-surface-raised: #222834;
+  --overlay-line: rgb(255 255 255 / 0.1);
+  --overlay-line-strong: rgb(255 255 255 / 0.2);
+  --overlay-radius: 8px;
+  --overlay-glass-blur: 8px;
+  --overlay-glass-saturate: 1.1;
+  --overlay-shadow: 0 4px 16px rgb(0 0 0 / 0.4);
+  --overlay-title-bg: rgb(255 255 255 / 0.04);
+  --overlay-title-text: #c2c8d2;
+  --overlay-accent: #7aa7ff;
+  --overlay-accent-strong: #3f6fd8;
+  --overlay-on-accent: #ffffff;
+  --overlay-notch-width: 0px;
+  --overlay-notch-color: #7aa7ff;
+  --overlay-edit-outline: #7aa7ff;
+  --overlay-edit-backdrop: rgb(0 0 0 / 0.5);
+  --overlay-edit-grid: rgb(255 255 255 / 0.08);
+  --overlay-preview-bg: #1a1f29;
+  --overlay-success: #56d364;
+  --overlay-warning: #e3b341;
+  --overlay-danger: #ff6b6b;
+  --overlay-row-alt: rgb(255 255 255 / 0.03);
+}

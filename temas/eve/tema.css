@@ -1,0 +1,56 @@
+/*
+  As janelas do EVE: painel escuro translúcido, canto reto, linha fina e ciano. A fonte do jogo é da CCP; a Chakra
+  Petch é a livre mais próxima (o tema não baixa fonte: vale a instalada, senão a de reserva).
+*/
+:root {
+  --overlay-font: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --overlay-letter-spacing: 0.01em;
+  --overlay-text: #d3dcdf;
+  --overlay-text-strong: #f2f6f7;
+  --overlay-text-muted: #98a6ac;
+  --overlay-panel-bg: #050708;
+  --overlay-surface: #0a0d0f;
+  --overlay-surface-raised: #151b1f;
+  --overlay-line: rgb(160 200 215 / 0.12);
+  --overlay-line-strong: rgb(160 200 215 / 0.24);
+  --overlay-radius: 0;
+  --overlay-glass-blur: 10px;
+  --overlay-glass-saturate: 1.15;
+  --overlay-shadow: 0 2px 12px rgb(0 0 0 / 0.45);
+  --overlay-title-bg: rgb(255 255 255 / 0.035);
+  --overlay-title-text: #b5c1c6;
+  --overlay-accent: #7cc6da;
+  --overlay-accent-strong: #2c7a92;
+  --overlay-on-accent: #031419;
+  --overlay-notch-width: 28px;
+  --overlay-notch-color: #7cc6da;
+  --overlay-edit-outline: #2c7a92;
+  --overlay-edit-backdrop: rgb(0 0 0 / 0.5);
+  --overlay-edit-grid: rgb(255 255 255 / 0.08);
+  --overlay-preview-bg: #0f1417;
+  --overlay-success: #56d364;
+  --overlay-warning: #e3b341;
+  --overlay-danger: #ff6b6b;
+
+  /* As linhas das listas alternam um pouco o fundo, como as do jogo. */
+  --overlay-row-alt: rgb(255 255 255 / 0.03);
+
+  /* A segurança do sistema, de 1.0 a 0.0, como no mapa do jogo; as três últimas mais claras, para dar para ler. */
+  --eve-security-10: #2e74df;
+  --eve-security-9: #389cf6;
+  --eve-security-8: #4acff3;
+  --eve-security-7: #62daa6;
+  --eve-security-6: #71e554;
+  --eve-security-5: #eeff83;
+  --eve-security-4: #dc6c08;
+  --eve-security-3: #ce4611;
+  --eve-security-2: #e03a3e;
+  --eve-security-1: #c9574b;
+  --eve-security-0: #c9609f;
+
+  /* A reputação como o jogo pinta no Local: péssima, ruim e boa. */
+  --eve-standing-terrible: #bf1e14;
+  --eve-standing-bad: #e0661a;
+  --eve-standing-good: #2f86e0;
+  --eve-standing-glyph: #ffffff;
+}
