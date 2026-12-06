@@ -1,11 +1,69 @@
 # Overlay
 
-Um overlay genérico para jogos, para qualquer programa usar.
+Um overlay genérico para jogos, para qualquer programa usar. Não sabe de nenhum jogo: cada jogo chega pelos addons e
+pelo tema.
 
-- **Motor:** a sobreposição transparente sobre o jogo, com editor de posição, tamanho, opacidade e atalhos.
-- **Temas:** o visual do overlay como módulo, só com variáveis de CSS. Tema novo entra por PR.
-- **Kit de addons:** o formato do manifesto e a interface com quem hospeda o addon. Cada addon entrega a própria interface (HTML e dados) e os painéis que põe sobre o jogo; quem usa o addon escolhe como exibir.
+- **Motor** ([`apps/engine`](apps/engine)): a página transparente que fica sobre o jogo. Põe cada painel de addon num
+  iframe isolado e tem o editor: arrastar, mudar o tamanho (60–200%) e a opacidade (10–100%), travar, esconder,
+  setas para ajustar e Esc para sair. O lugar é guardado em frações da tela, então vale em qualquer resolução.
+- **Temas** ([`temas/`](temas)): o visual do overlay como módulo, só com variáveis de CSS. O motor não tem cor
+  própria. Tema novo entra por PR.
+- **Kit de addons** ([`packages/kit`](packages/kit)): o formato do manifesto, o SDK de dentro do addon e o SDK de quem
+  hospeda. Cada addon entrega a própria interface (HTML e dados), os painéis que põe sobre o jogo e, se precisar, uma
+  página de fundo sem tela; quem hospeda escolhe como exibir.
 
-**O que nenhum addon faz:** ler a memória do jogo, mandar tecla ou clique ao jogo, recortar ou ampliar a tela do jogo, ou automatizar qualquer ação dentro dele.
+Quem hospeda (o NextParty, por exemplo) abre o motor numa janela transparente sobre o jogo, entrega os painéis
+instalados e o tema, guarda o layout e atende os pedidos dos addons, só os que o manifesto declarou.
 
-Em construção. O primeiro conjunto de addons é o do EVE Online: [Next-Party/eve-addons](https://github.com/Next-Party/eve-addons).
+**O que nenhum addon faz:** ler a memória do jogo, injetar código nele, mandar tecla ou clique ao jogo, recortar ou
+ampliar a tela do jogo, ou automatizar qualquer ação dentro dele. As permissões que um addon pode pedir estão em
+[docs/manifesto.md](docs/manifesto.md), e nenhuma toca no cliente do jogo.
+
+## Documentos
+
+- [docs/manifesto.md](docs/manifesto.md): o manifesto de um addon, as três páginas e as permissões.
+- [docs/protocolo.md](docs/protocolo.md): as mensagens entre addon, motor e host, e as regras de origem.
+
+## Rodar na sua máquina
+
+Precisa do Node 24.
+
+```sh
+npm ci
+npm run dev        # http://127.0.0.1:5173/dev.html
+```
+
+A página `dev.html` é um host de teste: abre o motor com dois painéis de exemplo e uma página de fundo
+([`apps/engine/demo`](apps/engine/demo)), servidos de outra origem (`localhost`), como no uso real. F8 abre o editor,
+F9 esconde tudo, e dá para trocar o tema.
+
+Antes de abrir um PR:
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run validar    # temas, conjuntos, manifestos e nenhuma cor solta no código
+npm run build      # o motor em apps/engine/dist e o índice em dist/registro.json
+```
+
+A CI roda tudo isso a cada push e PR e guarda o motor e o índice como artefato.
+
+## Tema novo
+
+1. Crie `temas/<id>/` com:
+   - `tema.json`: `{ "id": "<id>", "name": "…", "description": "…" }`;
+   - `tema.css`: um bloco `:root { … }` só com variáveis. Todas as `--overlay-*` da lista em
+     [`packages/kit/src/tema.ts`](packages/kit/src/tema.ts) são obrigatórias; pode haver outras do jogo (o tema `eve`
+     traz as cores de segurança e de reputação). Nada de `url()` ou `@import`: tema só pinta.
+2. `npm run validar` e abra o PR. Depois do merge, o tema entra no `registro.json`.
+
+## Conjunto de addons novo
+
+Os addons ficam no repositório de quem os escreve. Aqui entra só a entrada que aponta para eles, presa a um commit:
+veja [conjuntos/README.md](conjuntos/README.md). Cada conjunto entra por PR revisado e aparece sozinho em quem usa o
+índice. Os addons do EVE Online estão em [Next-Party/eve-addons](https://github.com/Next-Party/eve-addons).
+
+## Licença
+
+MIT. Veja [LICENSE](LICENSE).

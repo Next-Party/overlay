@@ -1,0 +1,94 @@
+# O manifesto de um addon
+
+Todo addon entrega um `manifesto.json`. Ele diz quem o addon é, onde estão as páginas dele e o que ele pede a quem
+o hospeda. O formato está em [`packages/kit/manifesto.schema.json`](../packages/kit/manifesto.schema.json) (JSON
+Schema) e a regra completa em `validateManifest` ([`packages/kit/src/manifesto.ts`](../packages/kit/src/manifesto.ts)).
+
+```json
+{
+  "id": "mercado",
+  "name": "Mercado",
+  "game": "eve-online",
+  "description": "Preços dos itens nos principais mercados.",
+  "version": "1.0.0",
+  "interface": "index.html",
+  "panels": [
+    { "id": "precos", "name": "Preços", "url": "painel.html", "width": 300, "position": { "x": 0.5, "y": 0.05 } }
+  ],
+  "background": "fundo.html",
+  "permissions": ["overlay", "shortcuts"],
+  "theme": "eve"
+}
+```
+
+## Campos
+
+| Campo | Obrigatório | O que é |
+| --- | --- | --- |
+| `id` | sim | Único, em kebab-case (`a-z`, `0-9` e `-`, até 64). |
+| `name` | sim | O nome que a pessoa vê (até 60). |
+| `game` | sim | O jogo, em kebab-case (`eve-online`, `league-of-legends`). |
+| `description` | sim | Uma frase (até 300). |
+| `version` | sim | `1.2.3` ou `1.2.3-beta.1`. |
+| `interface` | sim | A página própria do addon: tudo o que ele mostra fora do jogo (configuração, relatórios, histórico). É o que abre em "Abrir addon". |
+| `panels` | sim | Os painéis sobre o jogo (até 16). Lista vazia se o addon não põe nada lá. |
+| `background` | não | A página de fundo (veja abaixo). |
+| `permissions` | sim | O que o addon pede ao host (veja abaixo). Lista vazia se não pede nada. |
+| `theme` | não | O tema padrão, pelo id da pasta em `temas/`. A pessoa pode trocar. |
+
+Cada painel:
+
+| Campo | O que é |
+| --- | --- |
+| `id` | Único no addon, em kebab-case. `background` e `interface` são reservados. |
+| `name` | O nome na barra de título e no editor. |
+| `url` | A página do painel. |
+| `width` | A largura em px no tamanho 100% (de 40 a 2000). A altura é a que o painel informa. |
+| `position` | Onde nasce: `{ "x", "y" }` em frações de 0 a 1 do espaço livre (0 = esquerda/em cima, 1 = direita/embaixo). Fração e não pixel, para valer em qualquer resolução. |
+
+Campo desconhecido é erro: assim um erro de digitação não passa calado.
+
+## Endereços
+
+`interface`, `background` e o `url` de cada painel são `https://…`, `http://localhost`/`127.0.0.1` (só para
+desenvolver) ou um caminho relativo ao manifesto. `javascript:`, `data:`, `//outro-host` e endereço com usuário e
+senha são recusados: rodariam fora da origem do addon.
+
+## As três páginas
+
+- **Painel:** o motor abre cada um num iframe isolado, sobre o jogo, no lugar e no tamanho que a pessoa escolheu.
+- **Interface:** a página própria do addon. Quem hospeda escolhe como exibir: uma janela à parte, uma aba, um painel
+  do próprio programa. O addon não sabe e não precisa saber.
+- **Página de fundo (`background`):** uma página sem tela que o host mantém aberta e escondida enquanto o addon está
+  instalado. É onde ficam os vigias, como o que lê os logs de chat a cada 2 segundos ou o que acompanha uma rota.
+  Ela usa o mesmo SDK do painel (a mesma conexão com o host), só que sem tela, e manda dados aos painéis e à
+  interface do mesmo addon por meio do host.
+
+As três usam `connectPanel` de `@overlay/kit/painel`. Os dados entre elas sempre passam pelo host e nunca cruzam de
+um addon para outro (veja [protocolo.md](protocolo.md)).
+
+## Permissões
+
+A lista é fechada. O host nega o que não estiver no manifesto, e quem instala vê a lista antes.
+
+| Permissão | O que lê |
+| --- | --- |
+| `game.chatLogs` | Os logs de chat que o próprio jogo grava no PC para o jogador, só dos canais que a pessoa escolheu. É leitura de arquivo. |
+| `game.gameLogs` | O log que o próprio jogo grava no PC (avisos de combate, de coleta e afins). É leitura de arquivo. |
+| `clipboard.onShortcut` | A área de transferência, só no momento em que a pessoa aperta o atalho do addon. Nunca sozinho. |
+| `game.windows` | A lista das janelas do jogo e as miniaturas delas; traz para a frente a que a pessoa escolher. |
+| `shortcuts` | Os atalhos de teclado do addon: o host lê a tecla e avisa o addon. Nunca manda tecla a outro programa. |
+| `overlay` | Os painéis na janela transparente por cima do jogo. Obrigatória para quem tem `panels`. |
+
+**Nenhuma delas toca no cliente do jogo.** Nenhum addon lê a memória do jogo, injeta código nele, manda tecla ou
+clique a ele, recorta ou amplia a tela dele, ou automatiza qualquer ação dentro dele. O que se lê são arquivos que o
+jogo grava para o jogador, o que a pessoa copia e APIs públicas.
+
+## Conferir um manifesto
+
+```ts
+import { validateManifest } from "@overlay/kit";
+
+const result = validateManifest(JSON.parse(texto));
+if (!result.ok) console.error(result.errors); // ex.: 'permissions: quem tem painéis precisa pedir "overlay"'
+```
