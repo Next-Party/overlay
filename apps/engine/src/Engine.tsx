@@ -1,0 +1,216 @@
+import {
+  applyThemeVariables,
+  changePanel,
+  type InstalledPanel,
+  isPanelUrl,
+  type Layout,
+  nudge,
+  type PanelLayout,
+  type PanelState,
+  readLayout,
+  type Shortcuts,
+  type ThemeVariables,
+} from "@overlay/kit";
+import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { EditorList } from "./EditorList.tsx";
+import type { HostLink } from "./host-link.ts";
+import { PanelFrame } from "./PanelFrame.tsx";
+import { PanelRouter } from "./panel-router.ts";
+import { SettingsDock } from "./SettingsCard.tsx";
+import { type Height, PREVIEW } from "./tipos.ts";
+
+const READY_EVERY_MS = 500;
+
+/**
+ * O motor: a página transparente sobre o jogo. Põe cada painel instalado num iframe isolado, no lugar guardado, e,
+ * com o editor aberto (o atalho é do host), deixa arrastar, mudar o tamanho e a opacidade, travar e esconder.
+ */
+export function Engine({ host, origin = window.location.origin }: { host: HostLink; origin?: string }) {
+  const router = useMemo(() => new PanelRouter(origin), [origin]);
+  const [configured, setConfigured] = useState(false);
+  const [panels, setPanels] = useState<InstalledPanel[]>([]);
+  const [layout, setLayout] = useState<Layout>({});
+  const [mode, setMode] = useState({ editing: false, hidden: false });
+  const [shortcuts, setShortcuts] = useState<Shortcuts>({});
+  const [heights, setHeights] = useState<Record<string, Height>>({});
+  const [selected, setSelected] = useState<string | null>(null);
+  const theme = useRef<ThemeVariables>({});
+  const applied = useRef<string[]>([]);
+  const editing = mode.editing;
+
+  // O que cada painel precisa saber, sempre o mais novo, para o `init` de quem acabou de carregar.
+  const latest = useRef({ panels, layout, editing });
+  useEffect(() => {
+    latest.current = { panels, layout, editing };
+  });
+
+  const stateOf = useCallback((key: string, current = latest.current): PanelState => {
+    const preview = key.endsWith(PREVIEW);
+    const panel = current.layout[preview ? key.slice(0, -PREVIEW.length) : key];
+    return { editing: current.editing, visible: panel?.visible ?? true, scale: panel?.scale ?? 100, opacity: panel?.opacity ?? 80, preview };
+  }, []);
+
+  const setTheme = useCallback(
+    (next: ThemeVariables) => {
+      theme.current = next;
+      applied.current = applyThemeVariables(document.documentElement, next, applied.current);
+      for (const panel of latest.current.panels) for (const key of [panel.key, panel.key + PREVIEW]) router.post(key, { type: "theme", theme: next });
+    },
+    [router],
+  );
+
+  // O host: configuração, tema, modo e dados para os painéis.
+  useEffect(() => {
+    const stop = host.listen((message) => {
+      switch (message.type) {
+        case "configure": {
+          // O motor confere de novo: só http(s) e só addon que pediu "overlay".
+          const usable = message.panels.filter((panel) => isPanelUrl(panel.url) && panel.permissions.includes("overlay"));
+          setPanels(usable);
+          setLayout(readLayout(message.layout, Object.fromEntries(usable.map((panel) => [panel.key, panel.panel.position]))));
+          setShortcuts(message.shortcuts ?? {});
+          setTheme(message.theme);
+          setConfigured(true);
+          return;
+        }
+        case "theme":
+          setTheme(message.theme);
+          return;
+        case "mode":
+          setMode({ editing: message.editing, hidden: message.hidden });
+          if (!message.editing) setSelected(null);
+          return;
+        case "data":
+          router.post(message.panel, message.from === undefined ? { type: "data", data: message.data } : { type: "data", data: message.data, from: message.from });
+          return;
+        case "reply":
+          router.post(message.panel, { type: "reply", id: message.id, ok: message.ok, data: message.data, ...(message.error === undefined ? {} : { error: message.error }) });
+      }
+    });
+    return stop;
+  }, [host, router, setTheme]);
+
+  // O "ready" se repete até o host configurar: ele pode ainda não estar ouvindo quando o motor carrega.
+  useEffect(() => {
+    if (configured) return;
+    host.send({ type: "ready" });
+    const timer = setInterval(() => host.send({ type: "ready" }), READY_EVERY_MS);
+    return () => clearInterval(timer);
+  }, [configured, host]);
+
+  // Os painéis.
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      const found = router.handle(event);
+      if (!found) return;
+      const { key, message } = found;
+      const preview = key.endsWith(PREVIEW);
+      const panel = latest.current.panels.find((item) => item.key === (preview ? key.slice(0, -PREVIEW.length) : key));
+      if (!panel) return;
+      switch (message.type) {
+        case "ready":
+          router.post(key, { type: "init", addon: panel.addon, panel: panel.panel.id, role: "panel", theme: theme.current, state: stateOf(key) });
+          return;
+        case "height":
+          setHeights((current) => ({ ...current, [key]: { height: Math.max(0, Math.min(4000, message.height)), empty: message.empty === true } }));
+          return;
+        case "send":
+          // A cópia da prévia só mostra: não manda nada nem pede nada.
+          if (!preview) host.send({ type: "data", panel: panel.key, data: message.data, ...(message.to === undefined ? {} : { to: message.to }) });
+          return;
+        case "request":
+          if (preview) router.post(key, { type: "reply", id: message.id, ok: false, error: "prévia" });
+          else host.send({ type: "request", panel: panel.key, addon: panel.addon, permissions: panel.permissions, id: message.id, name: message.name, data: message.data });
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [host, router, stateOf]);
+
+  // Cada mudança de modo ou de layout chega aos painéis.
+  useEffect(() => {
+    for (const panel of panels) for (const key of [panel.key, panel.key + PREVIEW]) router.post(key, { type: "state", state: stateOf(key, { panels, layout, editing }) });
+  }, [panels, layout, editing, router, stateOf]);
+
+  const change = useCallback(
+    (key: string, next: Partial<PanelLayout>) => {
+      // Do mais novo, e não do estado da renderização: num arrasto, as mudanças chegam antes de cada renderização.
+      const current = latest.current.layout;
+      const panel = current[key];
+      if (!panel) return;
+      const updated = { ...current, [key]: changePanel(panel, next) };
+      latest.current = { ...latest.current, layout: updated };
+      setLayout(updated);
+      host.send({ type: "layout", layout: JSON.stringify(updated) });
+    },
+    [host],
+  );
+
+  const leave = useCallback(() => {
+    setSelected(null);
+    setMode((current) => ({ ...current, editing: false }));
+    host.send({ type: "leave" });
+  }, [host]);
+
+  useEffect(() => {
+    if (!editing) return;
+    // Esc sai do editor e devolve o jogo (o host tira o foco desta janela).
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (selected) setSelected(null);
+      else leave();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [editing, selected, leave]);
+
+  function onArrow(event: KeyboardEvent, key: string) {
+    const panel = layout[key];
+    const step = panel ? nudge(panel, event.key) : null;
+    if (!step) return;
+    event.preventDefault();
+    change(key, step);
+  }
+
+  const shown = mode.hidden && !editing ? [] : panels;
+  const selectedPanel = selected ? panels.find((panel) => panel.key === selected) : undefined;
+
+  return (
+    <div className="motor" data-editando={editing}>
+      {editing ? <div className="grade" /> : null}
+      {panels.map((panel) => {
+        const place = layout[panel.key];
+        if (!place) return null;
+        const height = heights[panel.key];
+        // O iframe fica vivo escondido: o painel continua recebendo dados e volta na hora.
+        const hidden = !shown.includes(panel) || !place.visible || (!editing && height?.empty === true);
+        return (
+          <PanelFrame
+            key={panel.key}
+            panel={panel}
+            frameKey={panel.key}
+            layout={place}
+            height={height}
+            editing={editing}
+            hidden={hidden}
+            router={router}
+            onChange={(next) => change(panel.key, next)}
+            onSettings={editing ? () => setSelected(panel.key) : undefined}
+            onKeyDown={(event) => onArrow(event, panel.key)}
+          />
+        );
+      })}
+      {editing && selectedPanel && layout[selectedPanel.key] ? (
+        <SettingsDock
+          panel={selectedPanel}
+          layout={layout[selectedPanel.key]!}
+          height={heights[selectedPanel.key + PREVIEW]}
+          router={router}
+          onChange={(next) => change(selectedPanel.key, next)}
+          onClose={() => setSelected(null)}
+        />
+      ) : null}
+      {editing && !selectedPanel ? <EditorList panels={panels} layout={layout} shortcuts={shortcuts} onChange={change} onSettings={setSelected} onDone={leave} /> : null}
+    </div>
+  );
+}

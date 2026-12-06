@@ -1,0 +1,15 @@
+{
+  "id": "demo",
+  "name": "Demonstração",
+  "game": "demo",
+  "description": "Dois painéis e uma página de fundo para ver o motor funcionando no npm run dev.",
+  "version": "0.1.0",
+  "interface": "interface.html",
+  "panels": [
+    { "id": "relogio", "name": "Relógio", "url": "relogio.html", "width": 220, "position": { "x": 0.02, "y": 0.1 } },
+    { "id": "notas", "name": "Notas", "url": "notas.html", "width": 300, "position": { "x": 0.5, "y": 0.04 } }
+  ],
+  "background": "fundo.html",
+  "permissions": ["overlay"],
+  "theme": "padrao"
+}

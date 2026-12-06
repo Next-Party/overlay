@@ -1,0 +1,57 @@
+/* Os painéis de exemplo só usam as variáveis que o motor manda: trocar o tema troca o painel também. */
+html,
+body {
+  margin: 0;
+  background: transparent;
+  font-family: var(--overlay-font, system-ui, sans-serif);
+  letter-spacing: var(--overlay-letter-spacing, 0);
+  color: var(--overlay-text);
+  font-size: 12px;
+}
+
+body {
+  padding: 8px 10px;
+}
+
+p {
+  margin: 0 0 4px;
+}
+
+.forte {
+  color: var(--overlay-text-strong);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.fraco {
+  color: var(--overlay-text-muted);
+}
+
+.bom {
+  color: var(--overlay-success);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 2px 4px;
+}
+
+li:nth-child(even) {
+  background: var(--overlay-row-alt, transparent);
+}
+
+button {
+  margin-top: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--overlay-line-strong);
+  border-radius: var(--overlay-radius);
+  background: var(--overlay-surface-raised);
+  color: var(--overlay-text-strong);
+  font: inherit;
+  cursor: pointer;
+}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Overlay: ambiente de teste</title>
+  </head>
+  <body>
+    <div class="jogo" aria-hidden="true"></div>
+    <iframe id="motor" title="Motor do overlay" src="./index.html"></iframe>
+    <nav class="barra" aria-label="Host de teste">
+      <strong>Host de teste</strong>
+      <button type="button" id="editar">Editar (F8)</button>
+      <button type="button" id="esconder">Esconder (F9)</button>
+      <label>Tema <select id="tema"></select></label>
+      <button type="button" id="nota">Mandar nota</button>
+      <button type="button" id="interface">Abrir addon</button>
+      <label><input type="checkbox" id="mesma" /> Painéis na mesma origem</label>
+    </nav>
+    <ol id="registro" class="registro" aria-label="O que o host recebeu"></ol>
+    <script type="module" src="./src/dev/harness.ts"></script>
+  </body>
+</html>
