@@ -1,0 +1,42 @@
+# Publica a demo (o host de teste com os painéis de exemplo) no GitHub Pages a cada push no main.
+# Só o que sai do build da demo vai ao ar; nada de segredo.
+name: Demo no Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build:demo -w @overlay/engine
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/engine/dist-demo
+
+  publicar:
+    needs: montar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}dev.html
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

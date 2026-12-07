@@ -22,6 +22,8 @@ ampliar a tela do jogo, ou automatizar qualquer ação dentro dele. As permissõ
 
 ## Documentos
 
+- [Demo](https://next-party.github.io/overlay/dev.html): o motor com os painéis de exemplo, no navegador. F8 abre o
+  editor, F9 esconde tudo. Publicada pelo GitHub Pages a cada push no `main`.
 - [verificar.html](https://overlay.nextpartyapp.com/verificar.html): cole o endereço do manifesto do seu addon e veja
   o que está pronto e o que falta, com a prévia de cada painel.
 - [docs/guia-do-painel.md](docs/guia-do-painel.md): **comece aqui** para pôr o seu addon sobre o jogo: o que entregar,
