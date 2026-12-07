@@ -27,7 +27,7 @@ Vale para o painel (com o motor) e para a página de fundo e a interface (com o 
 | `height` | `height`, `empty?` | A altura do conteúdo em px. `empty: true` esconde o painel fora do editor. O SDK manda sozinho a cada mudança, e altura zero vai como `empty: true`. |
 | `send` | `data`, `to?` | Um dado. Sem `to`, vai ao host. Com `to`, o host leva a outra página do mesmo addon: o id de um painel, `"panels"` (todos), `"background"` ou `"interface"`. |
 | `request` | `id`, `name`, `data?` | Um pedido ao host. A resposta volta com o mesmo `id`. |
-| `closable` | `closable` | O painel sabe fechar (um que abre pelo atalho, como o mercado): o motor põe o X no cabeçalho do card. O SDK manda sozinho com o `onClose`. Só no painel. |
+| `closable` | `closable` | O painel sabe fechar (um que abre pelo atalho, como o mercado): o X do cabeçalho do card passa a fechar o painel em vez de tirá-lo da tela. O SDK manda sozinho com o `onClose`. Só no painel. |
 
 ### De cima para a página
 

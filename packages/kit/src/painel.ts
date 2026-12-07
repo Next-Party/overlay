@@ -77,8 +77,9 @@ export interface PanelConnection {
    */
   onShared(key: string, listener: (value: unknown) => void): () => void;
   /**
-   * O X do cabeçalho do card, para o painel que abre e fecha (pelo atalho, como o mercado): com um ouvinte, o motor
-   * mostra o X; o clique chama o ouvinte, que fecha do jeito do addon. Devolve a função que desliga (sem ouvinte, sem X).
+   * O X do cabeçalho do card, para o painel que abre e fecha (pelo atalho, como o mercado): com um ouvinte, o clique no
+   * X chama o ouvinte, que fecha do jeito do addon. Sem ouvinte, o X tira o painel da tela (volta pelo editor).
+   * Devolve a função que desliga.
    */
   onClose(listener: () => void): () => void;
   /** A altura do conteúdo em px; `empty` esconde o painel fora do editor. */

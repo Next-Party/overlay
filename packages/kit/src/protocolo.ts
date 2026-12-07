@@ -63,7 +63,7 @@ export type EngineToPanel =
   | { type: "state"; state: PanelState }
   | { type: "data"; data: unknown; from?: DataSource }
   | { type: "reply"; id: string; ok: boolean; data?: unknown; error?: string }
-  /** O X do cabeçalho do card: o painel fecha do jeito dele (só para quem disse que fecha, `closable`). */
+  /** O X do cabeçalho do card, num painel que disse que fecha (`closable`): fecha do jeito dele. */
   | { type: "close" };
 
 // Do painel para o motor.
@@ -72,7 +72,7 @@ export type PanelToEngine =
   | { type: "height"; height: number; empty?: boolean }
   | { type: "send"; data: unknown; to?: DataTarget }
   | { type: "request"; id: string; name: string; data?: unknown }
-  /** O painel sabe fechar (um que abre por atalho, como o mercado): o motor põe o X no cabeçalho do card. */
+  /** O painel sabe fechar (um que abre por atalho, como o mercado): o X do cabeçalho fecha em vez de tirar da tela. */
   | { type: "closable"; closable: boolean };
 
 // Do host para o motor.

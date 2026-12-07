@@ -293,7 +293,9 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
             onChange={(next) => change(panel.key, next)}
             onSettings={editing ? () => setSelected(panel.key) : undefined}
             onRemove={editing ? () => change(panel.key, { visible: false }) : undefined}
-            onClose={closable.has(panel.key) ? () => router.post(panel.key, { type: "close" }) : undefined}
+            // O X do cabeçalho: o painel que sabe fechar (abre pelo atalho) fecha do jeito dele; os outros saem da tela e
+            // voltam pelo editor.
+            onClose={() => (closable.has(panel.key) ? router.post(panel.key, { type: "close" }) : change(panel.key, { visible: false }))}
             onKeyDown={(event) => onArrow(event, panel.key)}
             onHover={hidden ? undefined : (over) => hover(panel.key, over)}
           />

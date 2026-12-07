@@ -48,7 +48,7 @@ export function PanelFrame({
   onSettings?: () => void;
   /** Tira o painel da tela (volta pela lista do editor). */
   onRemove?: () => void;
-  /** O painel sabe fechar (abre por atalho): o X do cabeçalho, sem precisar abrir o card recolhido. */
+  /** O X do cabeçalho, sem precisar abrir o card recolhido: fecha o painel ou o tira da tela (volta pelo editor). */
   onClose?: () => void;
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
   /** Fora do editor: o mouse entrou (true) ou saiu (false) de onde o painel responde. */
@@ -206,7 +206,7 @@ export function PanelFrame({
               </button>
             )}
             {onClose && !editing ? (
-              <button type="button" className="icone" aria-label={`Fechar ${name}`} title="Fechar" onClick={onClose}>
+              <button type="button" className="icone" aria-label={`Fechar ${name}`} title="Fechar (volta pelo editor ou pelo atalho)" onClick={onClose}>
                 <CloseIcon />
               </button>
             ) : null}

@@ -13,7 +13,9 @@ manifesto está em [manifesto.md](manifesto.md) e as mensagens em [protocolo.md]
 Antes do código, o resultado. Com o seu addon instalado:
 
 1. **O card sobre o jogo.** O motor põe o seu painel num card com a barra de título. Passando o mouse, dá para
-   arrastar pela barra, recolher até a barra e travar (travado, o card não anda e o clique vai para o jogo).
+   arrastar pela barra, recolher até a barra, travar (travado, o card não anda e o clique vai para o jogo) e fechar no
+   X. O X tira o card da tela (volta pelo editor); num painel que abre pelo atalho e registra `onClose`, o X fecha o
+   painel do jeito do addon e o atalho abre de novo.
 2. **O editor** (pelo atalho ou pelo botão no topo da tela). Com o mouse em cima do card, a borda acende e aparecem
    três botões: travar, opções e tirar da tela. À direita ficam os controles: cada card é um botão de ligar e desligar,
    tamanho e opacidade de todos e encaixar na grade. Os controles mudam de lugar arrastando pelo título; o duplo clique
