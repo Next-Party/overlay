@@ -71,8 +71,9 @@ panel.onShared("eve.intel-systems", (sistemas) => marcar(sistemas)); // no que d
 
 ### Pedidos que um host atende
 
-O kit não fixa os pedidos além dos de partilha: cada host diz o que oferece. Estes são os nomes que os addons de jogo
-usam hoje, com a permissão que o host exige. Os avisos que o host manda depois (uma tecla apertada, um evento do
+Estes são os nomes que os addons de jogo usam hoje, com a permissão que o host exige. A mesma tabela está em
+[`packages/kit/src/pedidos.ts`](../packages/kit/src/pedidos.ts) (`requestPermissions`), para o host e o app que o
+envolve conferirem com a mesma lista; nome fora dela é recusado. Os avisos que o host manda depois (uma tecla apertada, um evento do
 servidor) chegam como `data` com `from: "host"` e um campo `kind`.
 
 | `name` | `data` | Permissão | O que devolve ou avisa |
