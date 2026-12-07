@@ -1,15 +1,14 @@
-import { DEFAULT_LOOK, type InstalledPanel, LAYOUT_LIMITS, type PanelLayout, settingsSide } from "@overlay/kit";
+import { DEFAULT_LOOK, type InstalledPanel, LAYOUT_LIMITS, type PanelLayout, placeSettings } from "@overlay/kit";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Range, Switch } from "./controls.tsx";
 import { type Height, PREVIEW } from "./tipos.ts";
 import { CloseIcon, ResetIcon } from "./icons.tsx";
 import type { PanelRouter } from "./panel-router.ts";
 import { PanelFrame } from "./PanelFrame.tsx";
 
-const SIDE_CLASS = { left: "esquerda", right: "direita", top: "cima", bottom: "baixo" } as const;
-
 /**
  * O cartão de opções de um painel: as opções à esquerda e, à direita, a prévia, uma cópia do painel que muda junto
- * com cada opção. Abre longe do painel, para não cobrir o que se está ajustando.
+ * com cada opção. Abre colado ao painel, do lado em que couber, sem cobrir o que se está ajustando.
  */
 export function SettingsDock({
   panel,
@@ -27,8 +26,30 @@ export function SettingsDock({
   onClose: () => void;
 }) {
   const name = panel.panel.name;
+  const dock = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
+
+  // Mede o painel na tela e o próprio cartão a cada mudança (arrastar, tamanho) e quando a janela muda.
+  useLayoutEffect(() => {
+    const measure = () => {
+      const target = document.querySelector(`[data-painel="${CSS.escape(panel.key)}"]`);
+      const card = dock.current;
+      if (!target || !card) return;
+      const next = placeSettings(target.getBoundingClientRect(), { width: card.offsetWidth, height: card.offsetHeight }, { width: window.innerWidth, height: window.innerHeight });
+      setPlace((current) => (current && current.left === next.left && current.top === next.top ? current : next));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [panel.key, layout, height]);
+
   return (
-    <div className={`doca ${SIDE_CLASS[settingsSide(layout)]}`} onPointerDown={(event) => event.stopPropagation()}>
+    <div
+      ref={dock}
+      className="doca"
+      style={place ? { left: place.left, top: place.top } : { left: 0, top: 0, visibility: "hidden" }}
+      onPointerDown={(event) => event.stopPropagation()}
+    >
       <section className="cartao" aria-label={`Opções de ${name}`}>
         <div className="opcoes">
           <header>

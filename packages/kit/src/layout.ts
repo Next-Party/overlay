@@ -137,3 +137,21 @@ export function settingsSide({ x, y }: { x: number; y: number }): "left" | "righ
   if (x > 0.3 && x < 0.7) return y > 0.5 ? "top" : "bottom";
   return x > 0.5 ? "left" : "right";
 }
+
+/** Distância entre o painel e o cartão de opções, e entre o cartão e a borda da tela. */
+const SETTINGS_GAP = 12;
+
+/**
+ * Onde abre o cartão de opções: colado ao painel (o retângulo dele na tela), à direita se couber, senão à esquerda,
+ * alinhado ao topo dele; painel largo demais para os lados ganha o cartão embaixo ou em cima. Sempre dentro da tela.
+ */
+export function placeSettings(panel: { left: number; top: number; right: number; bottom: number }, card: Size, area: Size): { left: number; top: number } {
+  const fit = (value: number, size: number, total: number) => Math.max(SETTINGS_GAP, Math.min(value, total - size - SETTINGS_GAP));
+  const right = panel.right + SETTINGS_GAP;
+  const left = panel.left - SETTINGS_GAP - card.width;
+  if (right + card.width <= area.width - SETTINGS_GAP) return { left: right, top: fit(panel.top, card.height, area.height) };
+  if (left >= SETTINGS_GAP) return { left, top: fit(panel.top, card.height, area.height) };
+  const below = panel.bottom + SETTINGS_GAP;
+  const top = below + card.height <= area.height - SETTINGS_GAP ? below : panel.top - SETTINGS_GAP - card.height;
+  return { left: fit(panel.left, card.width, area.width), top: fit(top, card.height, area.height) };
+}

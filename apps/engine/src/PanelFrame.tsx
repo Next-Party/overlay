@@ -76,6 +76,7 @@ export function PanelFrame({
   return (
     <section
       aria-label={`${panel.addonName}: ${panel.panel.name}`}
+      data-painel={preview ? undefined : frameKey}
       tabIndex={editing && !preview ? 0 : undefined}
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}

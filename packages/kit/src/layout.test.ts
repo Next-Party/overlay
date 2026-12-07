@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changePanel, dragTo, nudge, placePanel, readLayout, resizeSide, resizeTo, settingsSide } from "./layout.ts";
+import { changePanel, dragTo, nudge, placePanel, placeSettings, readLayout, resizeSide, resizeTo, settingsSide } from "./layout.ts";
 
 const defaults = { "demo/a": { x: 0.5, y: 0.02 }, "demo/b": { x: 0, y: 1 } };
 
@@ -85,6 +85,21 @@ describe("nudge", () => {
   it("ignora outra tecla e painel travado", () => {
     expect(nudge(panel, "a")).toBeNull();
     expect(nudge({ ...panel, locked: true }, "ArrowUp")).toBeNull();
+  });
+});
+
+describe("placeSettings", () => {
+  const area = { width: 1920, height: 1080 };
+  const card = { width: 720, height: 300 };
+  it("abre colado ao painel: à direita, ou à esquerda quando não cabe", () => {
+    // O ThreatScan no canto de cima à esquerda: as opções do lado dele, não do outro lado da tela.
+    expect(placeSettings({ left: 40, top: 60, right: 260, bottom: 160 }, card, area)).toEqual({ left: 272, top: 60 });
+    expect(placeSettings({ left: 1600, top: 500, right: 1880, bottom: 600 }, card, area)).toEqual({ left: 868, top: 500 });
+  });
+  it("painel largo ganha o cartão embaixo, ou em cima, sempre dentro da tela", () => {
+    expect(placeSettings({ left: 410, top: 100, right: 1510, bottom: 400 }, card, area)).toEqual({ left: 410, top: 412 });
+    expect(placeSettings({ left: 410, top: 600, right: 1510, bottom: 1000 }, card, area)).toEqual({ left: 410, top: 288 });
+    expect(placeSettings({ left: 40, top: 1000, right: 260, bottom: 1060 }, card, area).top).toBe(768);
   });
 });
 

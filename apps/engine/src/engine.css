@@ -341,36 +341,13 @@ body {
   font-family: inherit;
 }
 
-/* O cartão de opções de um painel: as opções à esquerda e a prévia à direita, longe do painel. */
+/* O cartão de opções de um painel: as opções à esquerda e a prévia à direita, colado ao painel (o lugar vem do motor). */
 .doca {
   position: fixed;
   z-index: 10;
   width: min(720px, calc(100vw - 48px));
 }
 
-.doca.direita {
-  top: 50%;
-  right: 24px;
-  transform: translateY(-50%);
-}
-
-.doca.esquerda {
-  top: 50%;
-  left: 24px;
-  transform: translateY(-50%);
-}
-
-.doca.cima {
-  top: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.doca.baixo {
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-}
 
 .cartao {
   display: flex;
