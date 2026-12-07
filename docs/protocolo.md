@@ -95,6 +95,7 @@ servidor) chegam como `data` com `from: "host"` e um campo `kind`.
 | `game.chatLogs.read` | `{ channels, game? }` | `game.chatLogs` (e `game.gameLogs` com `game`) | As linhas novas dos canais pedidos e, com `game`, os avisos do log do jogo. |
 | `game.chatLogs.folder` | `{ choose? }` | `game.chatLogs` | A pasta dos logs; `choose` deixa a pessoa escolher outra. |
 | `game.windows.open` / `game.windows.close` | `{ accelerators }` | `game.windows` | Abre e fecha as miniaturas das janelas do jogo. |
+| `game.windows.list` | — | `game.windows` | As janelas do jogo abertas agora: `[{ name, front }]` (o personagem do título e se é a da frente). Só lê; nada da memória do jogo. |
 | `overlay.interact` | `{ on }` | `overlay` | Só de painel. Com `on: true`, a sobreposição pega o mouse e o teclado (sem abrir o editor) e aparece se estava escondida; `on: false` devolve ao jogo. Para painel que a pessoa abre para usar, como uma busca. |
 
 O host confere a permissão com o manifesto que **ele** instalou para aquele addon, nunca com o que a mensagem diz.
