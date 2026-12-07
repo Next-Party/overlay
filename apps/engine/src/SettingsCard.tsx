@@ -29,7 +29,8 @@ export function SettingsDock({
   const dock = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
 
-  // Mede o painel na tela e o próprio cartão a cada mudança (arrastar, tamanho) e quando a janela muda.
+  // Mede o painel na tela e o próprio cartão ao abrir, quando o painel é arrastado e quando a janela muda. Tamanho e
+  // opacidade não movem o cartão: ele sairia de baixo do mouse no meio do arrasto do controle.
   useLayoutEffect(() => {
     const measure = () => {
       const target = document.querySelector(`[data-painel="${CSS.escape(panel.key)}"]`);
@@ -41,7 +42,7 @@ export function SettingsDock({
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [panel.key, layout, height]);
+  }, [panel.key, layout.x, layout.y]);
 
   return (
     <div

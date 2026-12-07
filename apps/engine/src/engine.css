@@ -400,7 +400,8 @@ body {
 .previa-tela {
   position: relative;
   display: flex;
-  min-height: 160px;
+  /* Altura fixa: a prévia cresce com o tamanho escolhido, o cartão não (o controle ficaria fugindo do mouse). */
+  height: 280px;
   align-items: center;
   justify-content: center;
   overflow: hidden;
