@@ -680,3 +680,25 @@ body {
   color: var(--overlay-on-accent);
   font-weight: 600;
 }
+
+/* A prévia reduzida até caber na área (FitPreview): o tamanho do lugar é o já reduzido. */
+.encaixe {
+  position: relative;
+  flex: none;
+}
+
+.encaixe-conteudo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  transform-origin: top left;
+}
+
+.reducao {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  color: var(--overlay-text-muted);
+  font-size: 10px;
+}

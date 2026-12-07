@@ -1,5 +1,6 @@
 import { applyThemeVariables, DEFAULT_LOOK, type InstalledPanel, type OptionValue, optionValue, type PanelLayout, type PanelState, panelOptions, parseThemeCss, type ThemeVariables } from "@overlay/kit";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FitPreview } from "../FitPreview.tsx";
 import { PanelFrame } from "../PanelFrame.tsx";
 import { PanelRouter } from "../panel-router.ts";
 import { AddonSetting } from "../SettingsCard.tsx";
@@ -14,6 +15,9 @@ const THEMES: Record<string, ThemeVariables> = Object.fromEntries(
     return parsed.ok && id ? [[id, parsed.value]] : [];
   }),
 );
+
+/** A altura que a prévia ocupa no máximo: painel mais alto é reduzido até caber. */
+const PREVIEW_ROOM = 420;
 
 /** Quanto esperar o painel responder ao abrir. */
 const CONNECT_MS = 8000;
@@ -241,7 +245,9 @@ function PanelCheck({ panel, theme }: { panel: InstalledPanel; theme: ThemeVaria
         <div className="previa-verificada">
           <div className="previa-tela">
             <span className="selo">Prévia</span>
-            <PanelFrame panel={panel} frameKey={previewKey} layout={layout} height={heights[previewKey]} editing={false} preview router={router} />
+            <FitPreview maxHeight={PREVIEW_ROOM}>
+              <PanelFrame panel={panel} frameKey={previewKey} layout={layout} height={heights[previewKey]} editing={false} preview router={router} />
+            </FitPreview>
           </div>
           {settings.length > 0 ? (
             <div className="opcoes-verificadas">

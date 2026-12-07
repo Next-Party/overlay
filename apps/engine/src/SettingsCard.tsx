@@ -4,6 +4,7 @@ import { Range, Segmented, Switch } from "./controls.tsx";
 import { type Height, PREVIEW } from "./tipos.ts";
 import { CloseIcon, ResetIcon } from "./icons.tsx";
 import type { PanelRouter } from "./panel-router.ts";
+import { FitPreview } from "./FitPreview.tsx";
 import { PanelFrame } from "./PanelFrame.tsx";
 
 /** Uma opção que o addon declarou, com o controle do tipo dela. */
@@ -125,7 +126,10 @@ export function SettingsDock({
         <div className="previa-area">
           <div className="previa-tela">
             <span className="selo">Prévia</span>
-            <PanelFrame panel={panel} frameKey={panel.key + PREVIEW} layout={layout} height={height} editing={false} preview router={router} />
+            {/* A área tem altura fixa (o cartão não cresce com o controle na mão): painel maior é reduzido até caber. */}
+            <FitPreview maxHeight={220}>
+              <PanelFrame panel={panel} frameKey={panel.key + PREVIEW} layout={layout} height={height} editing={false} preview router={router} />
+            </FitPreview>
           </div>
           <p className="dica">A prévia usa os dados de exemplo do addon, se ele tiver.</p>
         </div>
