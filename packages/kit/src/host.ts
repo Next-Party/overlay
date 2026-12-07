@@ -265,8 +265,7 @@ export function createHost(options: HostOptions): Host {
     if (!addon) throw new Error("addon sem partilhas");
     if (request.name === SHARED_PUBLISH) {
       if (!addon.shares.includes(key)) throw new Error(`"${key}" não está em shares`);
-      retained.set(`${addon.game}
-${key}`, body.value);
+      retained.set(`${addon.game}/${key}`, body.value);
       for (const entry of listeners.values()) {
         const other = addons.get(entry.addon);
         if (other?.game === addon.game && other.listens.includes(key) && entry.keys.has(key)) entry.deliver(body.value, SHARED_FROM_PREFIX + key);
@@ -277,8 +276,7 @@ ${key}`, body.value);
     const entry = listeners.get(listener) ?? { addon: addon.id, keys: new Set<string>(), deliver };
     entry.keys.add(key);
     listeners.set(listener, entry);
-    const last = retained.get(`${addon.game}
-${key}`);
+    const last = retained.get(`${addon.game}/${key}`);
     return last === undefined ? null : { value: last };
   }
 
