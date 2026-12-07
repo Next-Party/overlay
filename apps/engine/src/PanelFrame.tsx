@@ -213,7 +213,9 @@ export function PanelFrame({
           src={url}
           sandbox={panelSandbox(url, window.location.origin)}
           referrerPolicy="no-referrer"
-          allow=""
+          // Só escrever na área de transferência (o "Copiar" de uma build), e o navegador só deixa logo depois de um
+          // clique da pessoa. Ler continua fechado: o texto copiado só chega pelo atalho, pelo host.
+          allow="clipboard-write"
           style={{ height: frameHeight }}
         />
         {editing ? <div className="capa" /> : null}
