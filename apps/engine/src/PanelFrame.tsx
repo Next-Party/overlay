@@ -23,6 +23,7 @@ export function PanelFrame({
   onChange,
   onSettings,
   onKeyDown,
+  onHover,
 }: {
   panel: InstalledPanel;
   /** A chave no roteador: a do painel ou a da cópia da prévia. */
@@ -36,6 +37,8 @@ export function PanelFrame({
   onChange?: (next: Partial<PanelLayout>) => void;
   onSettings?: () => void;
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
+  /** Fora do editor: o mouse entrou (true) ou saiu (false) deste painel. */
+  onHover?: (over: boolean) => void;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const { url } = panel;
@@ -79,6 +82,8 @@ export function PanelFrame({
       data-painel={preview ? undefined : frameKey}
       tabIndex={editing && !preview ? 0 : undefined}
       onPointerDown={onPointerDown}
+      onPointerEnter={editing || preview ? undefined : () => onHover?.(true)}
+      onPointerLeave={editing || preview ? undefined : () => onHover?.(false)}
       onKeyDown={onKeyDown}
       style={style}
       className={["painel", preview && "previa", editing && !preview && "editando", movable && "livre"].filter(Boolean).join(" ")}

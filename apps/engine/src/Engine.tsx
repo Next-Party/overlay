@@ -133,8 +133,20 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
           if (!preview) host.send({ type: "data", panel: panel.key, data: message.data, ...(message.to === undefined ? {} : { to: message.to }) });
           return;
         case "request":
-          if (preview) router.post(key, { type: "reply", id: message.id, ok: false, error: "prévia" });
-          else host.send({ type: "request", panel: panel.key, addon: panel.addon, permissions: panel.permissions, id: message.id, name: message.name, data: message.data });
+          if (preview) {
+            router.post(key, { type: "reply", id: message.id, ok: false, error: "prévia" });
+            return;
+          }
+          if (message.name === "overlay.interact" && typeof message.data === "object" && message.data !== null && (message.data as { on?: unknown }).on === true) {
+            // Pegar o mouse com o painel invisível deixaria a tela inteira presa sem nada à mostra.
+            if (latest.current.layout[key]?.visible === false) {
+              router.post(key, { type: "reply", id: message.id, ok: false, error: "painel escondido" });
+              return;
+            }
+            // Quem pede o mouse aparece, mesmo com tudo escondido.
+            setRaised((set) => (set.has(key) ? set : new Set(set).add(key)));
+          }
+          host.send({ type: "request", panel: panel.key, addon: panel.addon, permissions: panel.permissions, id: message.id, name: message.name, data: message.data });
       }
     };
     window.addEventListener("message", onMessage);
@@ -156,6 +168,19 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
       latest.current = { ...latest.current, layout: updated };
       setLayout(updated);
       host.send({ type: "layout", layout: JSON.stringify(updated) });
+    },
+    [host],
+  );
+
+  // Os painéis com o mouse em cima, fora do editor: o host recebe o mouse só enquanto houver algum.
+  const hovered = useRef(new Set<string>());
+  const hover = useCallback(
+    (key: string, over: boolean) => {
+      const before = hovered.current.size > 0;
+      if (over) hovered.current.add(key);
+      else hovered.current.delete(key);
+      const after = hovered.current.size > 0;
+      if (before !== after) host.send({ type: "pointer", over: after });
     },
     [host],
   );
@@ -187,6 +212,22 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
   }
 
   const shown = mode.hidden && !editing ? panels.filter((panel) => raised.has(panel.key)) : panels;
+  // Painel que sumiu com o mouse em cima não avisa a saída: some da conta aqui.
+  const visibleKeys = panels
+    .filter((panel) => shown.includes(panel) && layout[panel.key]?.visible !== false && heights[panel.key]?.empty !== true)
+    .map((panel) => panel.key)
+    .join("|");
+  useEffect(() => {
+    const keys = new Set(visibleKeys.split("|"));
+    let changed = false;
+    for (const key of hovered.current) {
+      if (editing || !keys.has(key)) {
+        hovered.current.delete(key);
+        changed = true;
+      }
+    }
+    if (changed && hovered.current.size === 0) host.send({ type: "pointer", over: false });
+  }, [visibleKeys, editing, host]);
   const selectedPanel = selected ? panels.find((panel) => panel.key === selected) : undefined;
 
   return (
@@ -211,6 +252,7 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
             onChange={(next) => change(panel.key, next)}
             onSettings={editing ? () => setSelected(panel.key) : undefined}
             onKeyDown={(event) => onArrow(event, panel.key)}
+            onHover={hidden ? undefined : (over) => hover(panel.key, over)}
           />
         );
       })}

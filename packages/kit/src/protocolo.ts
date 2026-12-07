@@ -82,7 +82,9 @@ export type EngineToHost =
   | { type: "layout"; layout: string }
   | { type: "data"; panel: string; data: unknown; to?: DataTarget }
   | { type: "request"; panel: string; addon: string; permissions: Permission[]; id: string; name: string; data?: unknown }
-  | { type: "leave" };
+  | { type: "leave" }
+  // O mouse entrou num painel (ou saiu de todos): o host deixa a janela receber o mouse só aí.
+  | { type: "pointer"; over: boolean };
 
 export type Envelope<T> = T & { overlay: typeof PROTOCOL_VERSION };
 
@@ -140,6 +142,7 @@ const ENGINE_TO_HOST: Record<EngineToHost["type"], Shape> = {
   data: { panel: isString, data: anything, to: optional(isString) },
   request: { panel: isString, addon: isString, permissions: Array.isArray, id: isString, name: isString, data: anything },
   leave: {},
+  pointer: { over: isBoolean },
 };
 
 function parse<T extends { type: string }>(shapes: Record<string, Shape>, data: unknown): T | null {
