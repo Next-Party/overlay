@@ -54,7 +54,14 @@ export function PanelFrame({
   const background = `color-mix(in srgb, var(--overlay-panel-bg) ${layout.opacity}%, transparent)`;
   const style: CSSProperties = preview
     ? ({ width: panel.panel.width, backgroundColor: background, zoom: layout.scale / 100 } as CSSProperties)
-    : { ...placePanel(layout, layout.scale / 100), width: panel.panel.width, backgroundColor: background, display: hidden ? "none" : undefined };
+    : {
+        ...placePanel(layout, layout.scale / 100),
+        width: panel.panel.width,
+        backgroundColor: background,
+        // Escondido com `visibility`, nunca `display: none`: o quadro sem layout não mede o conteúdo, e o painel vazio
+        // que abre (o mercado pelo atalho) nunca diria que cresceu.
+        ...(hidden ? { visibility: "hidden" as const, pointerEvents: "none" as const } : {}),
+      };
 
   function onPointerDown(event: PointerEvent<HTMLElement>) {
     if (!movable || !onChange || event.button !== 0) return;
