@@ -81,7 +81,7 @@ Já existem `open`, `close` e `list`. Faltam, em formato genérico (hoje são do
 | `game.windows.focus {id}` | Trazer uma janela para a frente (o que a troca de clientes faz hoje). |
 | `game.windows.watch` / `unwatch` | Avisar quando uma janela do jogo abre, fecha ou troca de título. |
 
-### 5. `game.localApi`: a API local que o próprio cliente do jogo oferece (substitui `valorant/` e `league/`)
+### 5. `game.localApi`: a API local que o próprio cliente do jogo oferece (a parte de consulta de `valorant/` e `league/`)
 
 O manifesto declara o arquivo da credencial e os caminhos permitidos:
 
@@ -96,7 +96,9 @@ O manifesto declara o arquivo da credencial e os caminhos permitidos:
 | --- | --- |
 | `game.localApi.request {method, path}` | O app lê o `lockfile`, chama `https://127.0.0.1:{porta}` com a senha e devolve a resposta. A senha nunca vai ao addon. |
 
-Permissão `game.localApi`, só consulta (GET) e só nos caminhos listados: o app recusa qualquer outro método. Decidido em 07/12/2026; criar ou entrar na party pela API fica de fora. É a API que o cliente da Riot expõe na máquina e
+Permissão `game.localApi`, só consulta (GET) e só nos caminhos listados: o app recusa qualquer outro método. Decidido em 07/12/2026; criar ou entrar na party pela API fica de fora. A party do League e do Valorant (gerar e
+apagar código, fechar, entrar, aceitar convite) continua como recurso do próprio app, fora dos addons: mudar o cliente
+do jogo a partir de código de terceiros não entra. Um addon pode só mostrar o estado (em partida, modo, quantos no grupo). É a API que o cliente da Riot expõe na máquina e
 que as ferramentas de terceiros já usam.
 
 ### 6. `notify` e `system`: o que falta para o addon falar com a pessoa
