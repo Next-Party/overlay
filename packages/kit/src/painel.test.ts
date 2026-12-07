@@ -112,6 +112,23 @@ describe("connectPanel", () => {
     panel.close();
   });
 
+  it("com o teclado pedido pela própria página, o clique no campo não pede nem devolve", () => {
+    const { self, host, panel } = setup();
+    self.deliver(host, "https://motor.example", init);
+    const field = document.createElement("input");
+    document.body.append(field);
+    const asked = () => host.posted.filter(({ data }) => (data as { name?: string }).name === "overlay.interact").length;
+    void panel.request("overlay.interact", { on: true }).catch(() => undefined);
+    expect(asked()).toBe(1);
+    field.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    field.focus();
+    field.blur();
+    vi.advanceTimersByTime(1);
+    expect(asked()).toBe(1);
+    field.remove();
+    panel.close();
+  });
+
   it("troca de tema tira as variáveis do tema anterior", () => {
     const { self, host } = setup();
     self.deliver(host, "https://motor.example", { ...init, theme: { "--a": "1px", "--b": "2px" } });

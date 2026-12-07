@@ -221,8 +221,10 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
     });
   }
 
-  /** O painel pediu o teclado por um campo de texto e ainda não devolveu. */
+  /** O kit pediu o teclado por um campo de texto e ainda não devolveu. */
   let typing = false;
+  /** A própria página pediu o teclado (`overlay.interact` pelo `request`): o kit não devolve por ela. */
+  let held = false;
   const editable = (target: EventTarget | null): target is HTMLElement => {
     if (!target || typeof (target as HTMLElement).matches !== "function") return false;
     const element = target as HTMLElement;
@@ -233,7 +235,8 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
   function onPointerDown(event: Event): void {
     if (options.autoKeyboard === false || info?.role !== "panel" || !editable(event.target)) return;
     const field = event.target;
-    if (typing) return;
+    // Já com o teclado (o campo ou a própria página pediu): nada a pedir.
+    if (typing || held) return;
     typing = true;
     // A janela só aceita o teclado depois que o host a deixa pegar o foco: o campo ganha o foco de novo em seguida.
     request("overlay.interact", { on: true }).then(
@@ -251,6 +254,7 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
       const active = document.activeElement;
       if (document.hasFocus() && editable(active)) return;
       typing = false;
+      if (held) return;
       request("overlay.interact", { on: false }).catch(() => undefined);
     }, 0);
   }
@@ -299,7 +303,10 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
     send(data, to) {
       post(to === undefined ? { type: "send", data } : { type: "send", data, to });
     },
-    request,
+    request(name, data) {
+      if (name === "overlay.interact") held = typeof data === "object" && data !== null && (data as { on?: unknown }).on === true;
+      return request(name, data);
+    },
     share(key, value) {
       request("shared.publish", { key, value }).catch(() => undefined);
     },
