@@ -54,6 +54,8 @@ const host = createHost({
     paint();
     note("saiu do editor");
   },
+  // O botão do editor sobre o jogo: como o app, abre o editor.
+  onEdit: () => setMode({ editing: true }),
 });
 
 function setMode(next: Partial<typeof mode>): void {

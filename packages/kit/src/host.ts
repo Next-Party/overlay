@@ -78,6 +78,8 @@ export interface HostOptions {
   onRequest?: (request: HostRequest) => unknown;
   /** A pessoa saiu do editor pelo motor (Esc ou "Concluir"): devolver o foco ao jogo. */
   onLeave?: () => void;
+  /** A pessoa clicou no botão do editor sobre o jogo: abrir o editor (como o atalho de editar). */
+  onEdit?: () => void;
 }
 
 export interface Host {
@@ -311,6 +313,9 @@ export function createHost(options: HostOptions): Host {
       case "leave":
         mode = { ...mode, editing: false };
         options.onLeave?.();
+        return;
+      case "edit":
+        options.onEdit?.();
         return;
       case "data": {
         const panel = panels.find((item) => item.key === message.panel);
