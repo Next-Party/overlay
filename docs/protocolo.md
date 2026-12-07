@@ -180,3 +180,5 @@ lado dele. As mensagens são as mesmas.
 O mesmo vale para a interface e a página de fundo de um addon que o app abre numa janela própria: sem página-mãe e sem
 quem a abriu, o `connectPanel` usa a ponte se ela existir. O app sabe de que addon é a janela (foi ele que abriu, na
 origem do addon) e confere a permissão de cada pedido antes de passá-lo adiante.
+
+O conjunto de pedidos que deve substituir os pedidos de jogo sob medida está em [proposta-pedidos-do-host.md](proposta-pedidos-do-host.md) (proposta, sem código).
