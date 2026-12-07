@@ -24,7 +24,7 @@ Vale para o painel (com o motor) e para a página de fundo e a interface (com o 
 | `type` | Campos | Para quê |
 | --- | --- | --- |
 | `ready` | — | "Carreguei." Repete a cada 250 ms até o `init` chegar. Não leva nada. |
-| `height` | `height`, `empty?` | A altura do conteúdo em px. `empty: true` esconde o painel fora do editor. O SDK manda sozinho a cada mudança. |
+| `height` | `height`, `empty?` | A altura do conteúdo em px. `empty: true` esconde o painel fora do editor. O SDK manda sozinho a cada mudança, e altura zero vai como `empty: true`. |
 | `send` | `data`, `to?` | Um dado. Sem `to`, vai ao host. Com `to`, o host leva a outra página do mesmo addon: o id de um painel, `"panels"` (todos), `"background"` ou `"interface"`. |
 | `request` | `id`, `name`, `data?` | Um pedido ao host. A resposta volta com o mesmo `id`. |
 
@@ -106,7 +106,7 @@ O host confere a permissão com o manifesto que **ele** instalou para aquele add
 | --- | --- | --- |
 | `configure` | `panels`, `theme`, `layout`, `shortcuts?` | Os painéis instalados (`InstalledPanel`: chave `addon/painel`, endereço absoluto, permissões), o tema, o layout guardado (texto JSON ou `null`) e os atalhos para mostrar no editor. |
 | `theme` | `theme` | Troca o tema. |
-| `mode` | `editing`, `hidden` | Abre/fecha o editor e esconde/mostra tudo. Os atalhos são do host: ele ouve a tecla e manda o modo. |
+| `mode` | `editing`, `hidden` | Abre/fecha o editor e esconde/mostra tudo. Escondido, o painel que estava vazio e abre depois (pelo atalho do addon) aparece mesmo assim, até ficar vazio de novo. Os atalhos são do host: ele ouve a tecla e manda o modo. |
 | `data` | `panel`, `data`, `from?` | Um dado para um painel. |
 | `reply` | `panel`, `id`, `ok`, `data?`, `error?` | A resposta a um pedido do painel. |
 

@@ -33,6 +33,10 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
   const [mode, setMode] = useState({ editing: false, hidden: false });
   const [shortcuts, setShortcuts] = useState<Shortcuts>({});
   const [heights, setHeights] = useState<Record<string, Height>>({});
+  // Com tudo escondido, os painéis que estavam vazios e abriram depois (o atalho do addon): esses aparecem.
+  const [raised, setRaised] = useState<ReadonlySet<string>>(new Set());
+  const hiddenNow = useRef(false);
+  const emptyNow = useRef<Record<string, boolean>>({});
   const [selected, setSelected] = useState<string | null>(null);
   const theme = useRef<ThemeVariables>({});
   const applied = useRef<string[]>([]);
@@ -78,6 +82,9 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
           return;
         case "mode":
           setMode({ editing: message.editing, hidden: message.hidden });
+          // Esconder de novo esconde também o que tinha aberto.
+          if (message.hidden && !hiddenNow.current) setRaised(new Set());
+          hiddenNow.current = message.hidden;
           if (!message.editing) setSelected(null);
           return;
         case "data":
@@ -111,9 +118,16 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
         case "ready":
           router.post(key, { type: "init", addon: panel.addon, panel: panel.panel.id, role: "panel", theme: theme.current, state: stateOf(key) });
           return;
-        case "height":
-          setHeights((current) => ({ ...current, [key]: { height: Math.max(0, Math.min(4000, message.height)), empty: message.empty === true } }));
+        case "height": {
+          const empty = message.empty === true;
+          const wasEmpty = emptyNow.current[key] === true;
+          emptyNow.current[key] = empty;
+          // Abriu com tudo escondido (estava vazio): aparece. Ficou vazio: volta a seguir o "esconder".
+          if (!preview && hiddenNow.current && !empty && wasEmpty) setRaised((set) => new Set(set).add(key));
+          if (empty) setRaised((set) => (set.has(key) ? new Set([...set].filter((item) => item !== key)) : set));
+          setHeights((current) => ({ ...current, [key]: { height: Math.max(0, Math.min(4000, message.height)), empty } }));
           return;
+        }
         case "send":
           // A cópia da prévia só mostra: não manda nada nem pede nada.
           if (!preview) host.send({ type: "data", panel: panel.key, data: message.data, ...(message.to === undefined ? {} : { to: message.to }) });
@@ -172,7 +186,7 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
     change(key, step);
   }
 
-  const shown = mode.hidden && !editing ? [] : panels;
+  const shown = mode.hidden && !editing ? panels.filter((panel) => raised.has(panel.key)) : panels;
   const selectedPanel = selected ? panels.find((panel) => panel.key === selected) : undefined;
 
   return (

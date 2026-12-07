@@ -185,7 +185,8 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
     const height = Math.ceil(document.body?.scrollHeight ?? document.documentElement.scrollHeight);
     if (height !== lastHeight) {
       lastHeight = height;
-      post({ type: "height", height });
+      // Sem nada desenhado, o painel está vazio: o motor o esconde fora do editor (e o mostra quando abrir).
+      post(height === 0 ? { type: "height", height, empty: true } : { type: "height", height });
     }
   }
 
