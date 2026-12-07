@@ -17,7 +17,7 @@ export default defineConfig({
   },
   build: {
     outDir: "dist",
-    // Só o motor vai para o build: o ambiente de teste e os painéis de exemplo ficam no `npm run dev`.
-    rollupOptions: { input: "index.html" },
+    // O motor e a página de verificação de addons; o ambiente de teste e os painéis de exemplo ficam no `npm run dev`.
+    rollupOptions: { input: ["index.html", "verificar.html"] },
   },
 });

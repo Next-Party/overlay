@@ -7,7 +7,7 @@ import type { PanelRouter } from "./panel-router.ts";
 import { PanelFrame } from "./PanelFrame.tsx";
 
 /** Uma opção que o addon declarou, com o controle do tipo dela. */
-function AddonSetting({ setting, value, onChange }: { setting: PanelSetting; value: OptionValue; onChange: (value: OptionValue) => void }) {
+export function AddonSetting({ setting, value, onChange }: { setting: PanelSetting; value: OptionValue; onChange: (value: OptionValue) => void }) {
   const hint = setting.hint ? <p className="dica">{setting.hint}</p> : null;
   switch (setting.type) {
     case "toggle":

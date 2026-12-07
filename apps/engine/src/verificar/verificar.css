@@ -1,0 +1,242 @@
+/* A página de verificação: uma página comum (rola, tem fundo), com as cores do tema escolhido. */
+html,
+body {
+  height: auto;
+  min-height: 100%;
+  overflow: auto;
+  background: var(--overlay-surface);
+}
+
+.verificador {
+  box-sizing: border-box;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+  font-family: var(--overlay-font);
+  letter-spacing: var(--overlay-letter-spacing);
+  color: var(--overlay-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.verificador a {
+  color: var(--overlay-accent);
+}
+
+.verificador h1 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  color: var(--overlay-text-strong);
+}
+
+.verificador h2 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: var(--overlay-text-strong);
+}
+
+.verificador h3 {
+  margin: 0;
+  color: var(--overlay-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cabeca p {
+  margin: 0 0 20px;
+  max-width: 70ch;
+  color: var(--overlay-text-muted);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--overlay-line-strong);
+  border-radius: var(--overlay-radius);
+  background: var(--overlay-surface-raised);
+}
+
+.formulario label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--overlay-text-muted);
+}
+
+.formulario input,
+.formulario textarea,
+.formulario select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--overlay-line-strong);
+  border-radius: var(--overlay-radius);
+  background: var(--overlay-surface);
+  color: var(--overlay-text-strong);
+  font: inherit;
+}
+
+.formulario textarea {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.formulario summary {
+  cursor: pointer;
+  color: var(--overlay-text-muted);
+}
+
+.formulario details[open] summary {
+  margin-bottom: 8px;
+}
+
+.linha-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.linha-form label {
+  width: 180px;
+}
+
+.linha-form .botao {
+  flex: none;
+  padding: 8px 20px;
+}
+
+.linha-form .botao:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.erro {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--overlay-danger);
+  border-radius: var(--overlay-radius);
+  color: var(--overlay-text-strong);
+}
+
+.bloco {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid var(--overlay-line);
+  border-radius: var(--overlay-radius);
+  background: var(--overlay-surface-raised);
+}
+
+.bloco .fraco {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--overlay-text-muted);
+  word-break: break-all;
+}
+
+.conferencia {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conferencia li {
+  display: flex;
+  gap: 10px;
+}
+
+.conferencia strong {
+  color: var(--overlay-text-strong);
+}
+
+.conferencia p {
+  margin: 2px 0 0;
+  color: var(--overlay-text-muted);
+}
+
+.marca {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--overlay-line-strong);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--overlay-text-muted);
+}
+
+[data-status="ok"] .marca {
+  border-color: var(--overlay-success);
+  color: var(--overlay-success);
+}
+
+[data-status="falta"] .marca {
+  border-color: var(--overlay-danger);
+  background: var(--overlay-danger);
+  color: var(--overlay-on-accent);
+}
+
+[data-status="aviso"] .marca {
+  border-color: var(--overlay-warning);
+  color: var(--overlay-warning);
+}
+
+.duas-colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .duas-colunas {
+    grid-template-columns: 1fr;
+  }
+}
+
+.previa-verificada {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.previa-verificada .previa-tela {
+  height: auto;
+  min-height: 200px;
+  max-height: 520px;
+}
+
+.opcoes-verificadas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--overlay-line-strong);
+  border-radius: var(--overlay-radius);
+  background: var(--overlay-surface);
+}
+
+.lembretes {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--overlay-text-muted);
+}
+
+/* A cópia sem dados só mede: transparente e sem mouse (escondida, o quadro de outra origem não seria desenhado). */
+.sem-dados {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sem-dados * {
+  pointer-events: none !important;
+}

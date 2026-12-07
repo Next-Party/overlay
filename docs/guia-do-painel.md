@@ -4,6 +4,10 @@ Este guia é para quem escreve um addon e quer que ele apareça no overlay, por 
 precisa entregar, o que acontece quando falta alguma parte e como testar antes de abrir o PR. O formato completo do
 manifesto está em [manifesto.md](manifesto.md) e as mensagens em [protocolo.md](protocolo.md).
 
+> **Verifique o seu addon:** em [overlay.nextpartyapp.com/verificar.html](https://overlay.nextpartyapp.com/verificar.html),
+> cole o endereço do manifesto e veja esta lista de conferência marcada, painel por painel, com a prévia de verdade e as
+> opções para mexer. Dá também para colar o manifesto, ou abrir `verificar.html` no `npm run dev`.
+
 ## O que a pessoa vê
 
 Antes do código, o resultado. Com o seu addon instalado:

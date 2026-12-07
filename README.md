@@ -22,6 +22,8 @@ ampliar a tela do jogo, ou automatizar qualquer ação dentro dele. As permissõ
 
 ## Documentos
 
+- [verificar.html](https://overlay.nextpartyapp.com/verificar.html): cole o endereço do manifesto do seu addon e veja
+  o que está pronto e o que falta, com a prévia de cada painel.
 - [docs/guia-do-painel.md](docs/guia-do-painel.md): **comece aqui** para pôr o seu addon sobre o jogo: o que entregar,
   o que acontece quando falta cada parte e como testar.
 - [docs/manifesto.md](docs/manifesto.md): o manifesto de um addon, as três páginas e as permissões.
