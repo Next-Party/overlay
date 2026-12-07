@@ -96,7 +96,7 @@ O manifesto declara o arquivo da credencial e os caminhos permitidos:
 | --- | --- |
 | `game.localApi.request {method, path}` | O app lê o `lockfile`, chama `https://127.0.0.1:{porta}` com a senha e devolve a resposta. A senha nunca vai ao addon. |
 
-Permissão `game.localApi`, só com os métodos e caminhos listados. É a API que o cliente da Riot expõe na máquina e
+Permissão `game.localApi`, só consulta (GET) e só nos caminhos listados: o app recusa qualquer outro método. Decidido em 07/12/2026; criar ou entrar na party pela API fica de fora. É a API que o cliente da Riot expõe na máquina e
 que as ferramentas de terceiros já usam.
 
 ### 6. `notify` e `system`: o que falta para o addon falar com a pessoa
@@ -137,6 +137,6 @@ fazer nada além de fechar e abrir o app.
 
 ## Para decidir
 
-1. O `game.localApi` começa só com GET, ou já aceita POST para criar e entrar na party?
+1. ~~O `game.localApi` começa só com GET?~~ Decidido: só consulta (GET).
 2. O `game.addonFiles` entra agora ou só quando houver um segundo jogo com addon dentro do jogo (hoje só o WoW)?
 3. Os nomes acima, que vão para o protocolo público.
