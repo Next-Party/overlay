@@ -128,7 +128,7 @@ export function PanelFrame({
         ) : null}
       </header>
       <div className="corpo">
-        {empty && editing ? <p className="vazio">Nada para mostrar agora.</p> : null}
+        {empty && (editing || preview) ? <p className="vazio">Nada para mostrar agora.</p> : null}
         <iframe
           ref={frame}
           title={`${panel.addonName}: ${panel.panel.name}`}
