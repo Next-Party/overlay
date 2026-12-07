@@ -55,7 +55,7 @@ export function SettingsDock({
         <div className="opcoes">
           <header>
             <h2>{name}</h2>
-            <button type="button" className="icone" aria-label="Voltar ao padrão" title="Voltar ao padrão" onClick={() => onChange({ scale: DEFAULT_LOOK.scale, opacity: DEFAULT_LOOK.opacity, locked: false })}>
+            <button type="button" className="icone" aria-label="Voltar ao padrão" title="Voltar ao padrão" onClick={() => onChange({ scale: DEFAULT_LOOK.scale, opacity: DEFAULT_LOOK.opacity, locked: false, width: undefined, height: undefined })}>
               <ResetIcon />
             </button>
             <button type="button" className="icone" aria-label="Fechar as opções" title="Fechar as opções" onClick={onClose}>

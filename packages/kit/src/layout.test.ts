@@ -88,6 +88,17 @@ describe("nudge", () => {
   });
 });
 
+describe("largura e altura escolhidas", () => {
+  it("ficam dentro dos limites, voltam ao padrão sem valor e o layout estragado não as traz", () => {
+    const base = { x: 0, y: 0, scale: 100, opacity: 80, visible: true, locked: false };
+    expect(changePanel(base, { width: 5000, height: 10 })).toMatchObject({ width: 1600, height: 60 });
+    expect(changePanel({ ...base, width: 400, height: 300 }, { width: undefined, height: undefined })).toMatchObject({ width: undefined, height: undefined });
+    const read = readLayout(JSON.stringify({ "a/b": { width: 420.4, height: "alto" } }), { "a/b": { x: 0, y: 0 } });
+    expect(read["a/b"]).toMatchObject({ width: 420 });
+    expect(read["a/b"]?.height).toBeUndefined();
+  });
+});
+
 describe("placeSettings", () => {
   const area = { width: 1920, height: 1080 };
   const card = { width: 720, height: 300 };

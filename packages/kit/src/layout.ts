@@ -12,7 +12,14 @@ export interface PanelLayout {
   visible: boolean;
   /** Travado: não arrasta nem muda de tamanho. */
   locked: boolean;
+  /** Largura escolhida em px (antes do `scale`); sem ela, a do manifesto. */
+  width?: number;
+  /** Altura máxima escolhida em px (antes do `scale`); passou dela, o painel rola por dentro. Sem ela, a do conteúdo. */
+  height?: number;
 }
+
+/** Os limites da largura e da altura escolhidas, em px. */
+export const SIZE_LIMITS = { width: [160, 1600], height: [60, 1400] } as const;
 
 /** O layout de todos os painéis, pela chave `addon/painel`. */
 export type Layout = Record<string, PanelLayout>;
@@ -63,6 +70,10 @@ export function readLayout(raw: string | null, defaults: Record<string, { x: num
         if (typeof value === "number" && Number.isFinite(value)) panel[name] = clamp(value, LAYOUT_LIMITS[name]);
       }
       for (const name of ["visible", "locked"] as const) if (typeof values[name] === "boolean") panel[name] = values[name];
+      for (const name of ["width", "height"] as const) {
+        const value = values[name];
+        if (typeof value === "number" && Number.isFinite(value)) panel[name] = Math.round(clamp(value, SIZE_LIMITS[name]));
+      }
     }
     layout[key] = panel;
   }
@@ -78,6 +89,9 @@ export function changePanel(current: PanelLayout, change: Partial<PanelLayout>):
     y: clamp(next.y, LAYOUT_LIMITS.y),
     scale: Math.round(clamp(next.scale, LAYOUT_LIMITS.scale)),
     opacity: Math.round(clamp(next.opacity, LAYOUT_LIMITS.opacity)),
+    // Sem valor, volta ao padrão (a largura do manifesto, a altura do conteúdo).
+    width: next.width === undefined ? undefined : Math.round(clamp(next.width, SIZE_LIMITS.width)),
+    height: next.height === undefined ? undefined : Math.round(clamp(next.height, SIZE_LIMITS.height)),
   };
 }
 

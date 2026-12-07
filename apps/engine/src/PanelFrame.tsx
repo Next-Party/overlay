@@ -51,12 +51,17 @@ export function PanelFrame({
   }, [frameKey, url, router]);
 
   const movable = editing && !preview && !layout.locked && onChange !== undefined;
+  // A largura e a altura máxima escolhidas (sem elas, a do manifesto e a do conteúdo). Passou da altura, rola por dentro.
+  const width = layout.width ?? panel.panel.width;
+  const empty = height?.empty === true;
+  const content = height?.height ?? START_HEIGHT;
+  const frameHeight = empty ? 0 : layout.height === undefined ? content : Math.min(content, layout.height);
   const background = `color-mix(in srgb, var(--overlay-panel-bg) ${layout.opacity}%, transparent)`;
   const style: CSSProperties = preview
-    ? ({ width: panel.panel.width, backgroundColor: background, zoom: layout.scale / 100 } as CSSProperties)
+    ? ({ width, backgroundColor: background, zoom: layout.scale / 100 } as CSSProperties)
     : {
         ...placePanel(layout, layout.scale / 100),
-        width: panel.panel.width,
+        width,
         backgroundColor: background,
         // Escondido com `visibility`, nunca `display: none`: o quadro sem layout não mede o conteúdo, e o painel vazio
         // que abre (o mercado pelo atalho) nunca diria que cresceu.
@@ -69,20 +74,30 @@ export function PanelFrame({
     const size = element.getBoundingClientRect();
     const area = { width: window.innerWidth, height: window.innerHeight };
     const from = { x: event.clientX, y: event.clientY };
-    const side = (event.target as HTMLElement).dataset.resize as "left" | "right" | undefined;
+    const target = event.target as HTMLElement;
+    const side = target.dataset.resize as "left" | "right" | undefined;
+    // As bordas mudam a largura ("w") ou a altura máxima ("h"); a alça do canto, o tamanho (escala).
+    const edge = target.dataset.size as "w" | "h" | undefined;
     const start = { x: layout.x, y: layout.y, scale: layout.scale };
+    const zoom = layout.scale / 100;
+    const startWidth = width;
+    const startHeight = layout.height ?? content;
+    const growsRight = resizeSide(layout.x) === "right";
     element.setPointerCapture(event.pointerId);
     element.onpointermove = (move) => {
       const dx = move.clientX - from.x;
-      if (side) onChange({ scale: resizeTo(start, dx, size.width, side) });
-      else onChange(dragTo(start, { dx, dy: move.clientY - from.y }, area, size));
+      const dy = move.clientY - from.y;
+      // O painel cresce a partir do ponto em que está preso: só a parte do lado da borda anda com o mouse.
+      if (edge === "w") onChange({ width: startWidth + (growsRight ? dx : -dx) / zoom / Math.max(0.5, growsRight ? 1 - layout.x : layout.x) });
+      else if (edge === "h") onChange({ height: startHeight + dy / zoom / Math.max(0.5, 1 - layout.y) });
+      else if (side) onChange({ scale: resizeTo(start, dx, size.width, side) });
+      else onChange(dragTo(start, { dx, dy }, area, size));
     };
     element.onlostpointercapture = () => {
       element.onpointermove = null;
     };
   }
 
-  const empty = height?.empty === true;
   return (
     <section
       aria-label={`${panel.addonName}: ${panel.panel.name}`}
@@ -121,11 +136,17 @@ export function PanelFrame({
           sandbox={panelSandbox(url, window.location.origin)}
           referrerPolicy="no-referrer"
           allow=""
-          style={{ height: empty ? 0 : (height?.height ?? START_HEIGHT) }}
+          style={{ height: frameHeight }}
         />
         {editing ? <div className="capa" /> : null}
       </div>
-      {movable ? <span data-resize={resizeSide(layout.x)} className={`alca ${resizeSide(layout.x) === "left" ? "esquerda" : "direita"}`} /> : null}
+      {movable ? (
+        <>
+          <span data-resize={resizeSide(layout.x)} className={`alca ${resizeSide(layout.x) === "left" ? "esquerda" : "direita"}`} title="Tamanho" />
+          <span data-size="w" className={`borda largura ${resizeSide(layout.x) === "left" ? "esquerda" : "direita"}`} title="Largura" />
+          <span data-size="h" className="borda altura" title="Altura" />
+        </>
+      ) : null}
     </section>
   );
 }
