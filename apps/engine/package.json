@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:demo": "vite build --mode demo && node -e \"require('fs').copyFileSync('demo/manifesto.json', 'dist-demo/demo/manifesto.json')\"",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -11,9 +11,12 @@ import "./harness.css";
  * Os painéis vêm de outra origem ("localhost" se esta página está em "127.0.0.1"), como no uso real.
  */
 const params = new URLSearchParams(location.search);
-const sameOrigin = params.has("mesma-origem");
+// Fora desta máquina (a demo publicada no GitHub Pages) só há uma origem: os painéis rodam nela, com origem opaca.
+const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+const sameOrigin = !local || params.has("mesma-origem");
 const addonOrigin = sameOrigin ? location.origin : `${location.protocol}//${location.hostname === "localhost" ? "127.0.0.1" : "localhost"}:${location.port}`;
-const manifestUrl = `${addonOrigin}/demo/manifesto.json`;
+// Relativo à pasta desta página, para valer também num subcaminho (next-party.github.io/overlay/).
+const manifestUrl = new URL(`demo/manifesto.json`, `${addonOrigin}${new URL("./", location.href).pathname}`).href;
 
 const checked = validateManifest(manifestJson);
 if (!checked.ok) throw new Error(`manifesto de exemplo inválido: ${checked.errors.join("; ")}`);
@@ -101,6 +104,7 @@ select.onchange = () => {
   host.setTheme(themes[themeId] ?? {});
 };
 $<HTMLInputElement>("mesma").checked = sameOrigin;
+$<HTMLInputElement>("mesma").disabled = !local;
 $<HTMLInputElement>("mesma").onchange = (event) => {
   const url = new URL(location.href);
   if ((event.target as HTMLInputElement).checked) url.searchParams.set("mesma-origem", "1");

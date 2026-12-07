@@ -1,7 +1,10 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-export default defineConfig({
+// `vite build --mode demo`: o motor com o host de teste e os painéis de exemplo, para a demo do GitHub Pages.
+const demo = ["dev.html", "demo/interface.html", "demo/relogio.html", "demo/notas.html", "demo/fundo.html"];
+
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
   // Caminhos relativos: o motor funciona em qualquer pasta do site que o publicar.
   base: "./",
@@ -16,8 +19,8 @@ export default defineConfig({
     cors: { origin: [/^https?:\/\/(?:(?:[^:]+\.)?localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/, "null"] },
   },
   build: {
-    outDir: "dist",
-    // O motor e a página de verificação de addons; o ambiente de teste e os painéis de exemplo ficam no `npm run dev`.
-    rollupOptions: { input: ["index.html", "verificar.html"] },
+    outDir: mode === "demo" ? "dist-demo" : "dist",
+    // O motor e a página de verificação de addons; o ambiente de teste e os painéis de exemplo só entram na demo.
+    rollupOptions: { input: ["index.html", "verificar.html", ...(mode === "demo" ? demo : [])] },
   },
-});
+}));
