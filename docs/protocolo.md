@@ -27,6 +27,7 @@ Vale para o painel (com o motor) e para a página de fundo e a interface (com o 
 | `height` | `height`, `empty?` | A altura do conteúdo em px. `empty: true` esconde o painel fora do editor. O SDK manda sozinho a cada mudança, e altura zero vai como `empty: true`. |
 | `send` | `data`, `to?` | Um dado. Sem `to`, vai ao host. Com `to`, o host leva a outra página do mesmo addon: o id de um painel, `"panels"` (todos), `"background"` ou `"interface"`. |
 | `request` | `id`, `name`, `data?` | Um pedido ao host. A resposta volta com o mesmo `id`. |
+| `closable` | `closable` | O painel sabe fechar (um que abre pelo atalho, como o mercado): o motor põe o X no cabeçalho do card. O SDK manda sozinho com o `onClose`. Só no painel. |
 
 ### De cima para a página
 
@@ -37,6 +38,7 @@ Vale para o painel (com o motor) e para a página de fundo e a interface (com o 
 | `state` | `state` | `{ editing, visible, scale, opacity, preview, options? }`. `preview` é a cópia da prévia no cartão de opções: pode mostrar dados de exemplo. `options` traz o valor de cada opção que o painel declarou em `settings` no manifesto (já com os padrões). |
 | `data` | `data`, `from?` | Um dado do host (`from: "host"`) ou de outra página do addon (`from`: o id do painel, `background` ou `interface`). |
 | `reply` | `id`, `ok`, `data?`, `error?` | A resposta a um `request`. |
+| `close` | — | Clicaram no X do cabeçalho do card: o painel fecha do jeito dele (o ouvinte do `onClose`). |
 
 ```ts
 import { connectPanel } from "@overlay/kit/painel";

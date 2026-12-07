@@ -51,6 +51,19 @@ describe("connectPanel", () => {
     expect(host.posted).toHaveLength(count);
   });
 
+  it("quem ouve o fechar pede o X do card; o clique do motor chama o ouvinte; sem ouvinte, sem X", () => {
+    const { self, host, panel } = setup();
+    const closed = vi.fn();
+    // Antes do init o pedido espera: sai junto com o init.
+    const stop = panel.onClose(closed);
+    self.deliver(host, "https://motor.example", init);
+    expect(host.posted.some(({ data }) => (data as { type: string; closable?: boolean }).type === "closable" && (data as { closable: boolean }).closable)).toBe(true);
+    self.deliver(host, "https://motor.example", { overlay: 1, type: "close" });
+    expect(closed).toHaveBeenCalledTimes(1);
+    stop();
+    expect(host.posted.at(-1)).toEqual({ data: { overlay: 1, type: "closable", closable: false }, target: "https://motor.example" });
+  });
+
   it("ignora mensagem de outra janela, mesmo com a origem certa", () => {
     const { self, panel } = setup();
     const other = fakeWindow();

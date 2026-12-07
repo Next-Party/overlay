@@ -76,6 +76,11 @@ export interface PanelConnection {
    * chega logo depois de assinar. Devolve a função que desliga.
    */
   onShared(key: string, listener: (value: unknown) => void): () => void;
+  /**
+   * O X do cabeçalho do card, para o painel que abre e fecha (pelo atalho, como o mercado): com um ouvinte, o motor
+   * mostra o X; o clique chama o ouvinte, que fecha do jeito do addon. Devolve a função que desliga (sem ouvinte, sem X).
+   */
+  onClose(listener: () => void): () => void;
   /** A altura do conteúdo em px; `empty` esconde o painel fora do editor. */
   reportHeight(height?: number, empty?: boolean): void;
   close(): void;
@@ -103,6 +108,11 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
   const listeners = { init: new Set<(info: PanelInfo, state: PanelState) => void>(), state: new Set<(state: PanelState) => void>(), theme: new Set<(theme: ThemeVariables) => void>(), data: new Set<(data: unknown, from: DataSource | undefined) => void>() };
   /** Os ouvintes de cada chave partilhada; a assinatura no host sai uma vez por chave, depois do `init`. */
   const sharedListeners = new Map<string, Set<(value: unknown) => void>>();
+  const closeListeners = new Set<() => void>();
+  /** Diz ao motor se há X no cabeçalho (o painel tem quem feche). */
+  const postClosable = () => {
+    if (info?.role === "panel") post({ type: "closable", closable: closeListeners.size > 0 });
+  };
   const subscribed = new Set<string>();
 
   function post(message: PanelToEngine): void {
@@ -151,6 +161,7 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
       setState(message.state);
       for (const listener of listeners.init) listener(info, message.state);
       for (const key of sharedListeners.keys()) listenShared(key);
+      if (closeListeners.size > 0) postClosable();
       measure();
       return;
     }
@@ -160,6 +171,10 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
         // Outro init da mesma origem: o motor recarregou. Vale o estado novo.
         setTheme(message.theme);
         setState(message.state);
+        if (closeListeners.size > 0) postClosable();
+        return;
+      case "close":
+        for (const listener of closeListeners) listener();
         return;
       case "theme":
         setTheme(message.theme);
@@ -300,6 +315,13 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
     onState: (listener) => subscribe(listeners.state, listener),
     onTheme: (listener) => subscribe(listeners.theme, listener),
     onData: (listener) => subscribe(listeners.data, listener),
+    onClose(listener) {
+      closeListeners.add(listener);
+      if (closeListeners.size === 1) postClosable();
+      return () => {
+        if (closeListeners.delete(listener) && closeListeners.size === 0) postClosable();
+      };
+    },
     send(data, to) {
       post(to === undefined ? { type: "send", data } : { type: "send", data, to });
     },

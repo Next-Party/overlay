@@ -1,7 +1,7 @@
 import { dragTo, type InstalledPanel, type PanelLayout, panelSandbox, placePanel, resizeSide, resizeTo, snapTo } from "@overlay/kit";
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef } from "react";
 import type { Height } from "./tipos.ts";
-import { ChevronIcon, GearIcon, LockIcon, TrashIcon, UnlockIcon } from "./icons.tsx";
+import { ChevronIcon, CloseIcon, GearIcon, LockIcon, TrashIcon, UnlockIcon } from "./icons.tsx";
 import type { PanelRouter } from "./panel-router.ts";
 
 /** Antes de o painel dizer a altura dele. */
@@ -29,6 +29,7 @@ export function PanelFrame({
   onChange,
   onSettings,
   onRemove,
+  onClose,
   onKeyDown,
   onHover,
 }: {
@@ -47,6 +48,8 @@ export function PanelFrame({
   onSettings?: () => void;
   /** Tira o painel da tela (volta pela lista do editor). */
   onRemove?: () => void;
+  /** O painel sabe fechar (abre por atalho): o X do cabeçalho, sem precisar abrir o card recolhido. */
+  onClose?: () => void;
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
   /** Fora do editor: o mouse entrou (true) ou saiu (false) de onde o painel responde. */
   onHover?: (over: boolean) => void;
@@ -202,6 +205,11 @@ export function PanelFrame({
                 {layout.locked ? <LockIcon /> : <UnlockIcon />}
               </button>
             )}
+            {onClose && !editing ? (
+              <button type="button" className="icone" aria-label={`Fechar ${name}`} title="Fechar" onClick={onClose}>
+                <CloseIcon />
+              </button>
+            ) : null}
           </span>
         ) : null}
       </header>

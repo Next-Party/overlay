@@ -45,6 +45,8 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
   /** Os painéis com o mouse e o teclado pedidos (`overlay.interact`): esconder tudo não os derruba abertos e invisíveis. */
   const interacting = useRef(new Set<string>());
   const emptyNow = useRef<Record<string, boolean>>({});
+  /** Os painéis que sabem fechar (`closable`): o X no cabeçalho do card. */
+  const [closable, setClosable] = useState<ReadonlySet<string>>(new Set());
   const [selected, setSelected] = useState<string | null>(null);
   const [prefs, setPrefs] = useState<Preferences>(readPreferences);
   const changePrefs = useCallback((next: Partial<Preferences>) => {
@@ -147,6 +149,9 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
           setHeights((current) => ({ ...current, [key]: { height: Math.max(0, Math.min(4000, message.height)), empty } }));
           return;
         }
+        case "closable":
+          if (!preview) setClosable((set) => (message.closable === set.has(key) ? set : message.closable ? new Set(set).add(key) : new Set([...set].filter((item) => item !== key))));
+          return;
         case "send":
           // A cópia da prévia só mostra: não manda nada nem pede nada.
           if (!preview) host.send({ type: "data", panel: panel.key, data: message.data, ...(message.to === undefined ? {} : { to: message.to }) });
@@ -288,6 +293,7 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
             onChange={(next) => change(panel.key, next)}
             onSettings={editing ? () => setSelected(panel.key) : undefined}
             onRemove={editing ? () => change(panel.key, { visible: false }) : undefined}
+            onClose={closable.has(panel.key) ? () => router.post(panel.key, { type: "close" }) : undefined}
             onKeyDown={(event) => onArrow(event, panel.key)}
             onHover={hidden ? undefined : (over) => hover(panel.key, over)}
           />
