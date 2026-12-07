@@ -271,6 +271,55 @@
           }
         }
       }
+    },
+    "shortcuts": {
+      "type": "array",
+      "maxItems": 6,
+      "description": "Atalhos de teclado do addon: o host mostra onde a pessoa configura os atalhos, guarda a tecla escolhida e avisa o addon pelo pedido shortcuts.listen com o id. Precisa da permissão shortcuts.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "default"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "label": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              {
+                "type": "object",
+                "required": [
+                  "pt-BR"
+                ],
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "propertyNames": {
+                  "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                }
+              }
+            ]
+          },
+          "default": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Ex.: Ctrl+Alt+KeyR"
+          }
+        }
+      }
     }
   },
   "$defs": {

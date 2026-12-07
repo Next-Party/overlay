@@ -90,7 +90,7 @@ servidor) chegam como `data` com `from: "host"` e um campo `kind`.
 | `account.connectEveStandings` | — | — | Abre a autorização dos standings do EVE pelo host; `{ params }` na volta, ou `null`. |
 | `shortcuts.get` / `shortcuts.set` | `{ id, accelerator }` | `shortcuts` | Os atalhos que a pessoa guardou no host, e a troca de um. |
 | `shortcuts.recording` | `{ recording }` | `shortcuts` | Pausa os atalhos do host enquanto a pessoa grava um. |
-| `shortcuts.listen` / `shortcuts.stop` | `{ kind, accelerators }` | `shortcuts` | Cada aperto chega como `{ kind: "shortcut", id: kind, index }`. |
+| `shortcuts.listen` / `shortcuts.stop` | `{ id }` | `shortcuts` | Liga um atalho que o addon declarou em `shortcuts` no manifesto. A tecla é a que a pessoa escolheu no host (ou a padrão do manifesto), e trocar a tecla não exige pedir de novo. Cada aperto chega como `{ kind: "shortcut", id }`. A forma antiga, `{ kind, accelerators }`, vale para os atalhos que o host já tinha. |
 | `clipboard.listen` / `clipboard.stop` | `{ accelerators, auto }` | `clipboard.onShortcut` | O texto copiado a cada aperto: `{ kind: "clipboard", text, auto }`; o segundo atalho, `{ kind: "clipboard.report" }`. |
 | `game.chatLogs.read` | `{ channels, game? }` | `game.chatLogs` (e `game.gameLogs` com `game`) | As linhas novas dos canais pedidos e, com `game`, os avisos do log do jogo. |
 | `game.chatLogs.folder` | `{ choose? }` | `game.chatLogs` | A pasta dos logs; `choose` deixa a pessoa escolher outra. |

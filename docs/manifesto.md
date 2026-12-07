@@ -40,6 +40,7 @@ Schema) e a regra completa em `validateManifest` ([`packages/kit/src/manifesto.t
 | `theme` | não | O tema padrão, pelo id da pasta em `temas/`. A pessoa pode trocar. |
 | `shares` | não | As chaves que o addon publica para os outros addons do mesmo jogo (veja abaixo). |
 | `listens` | não | As chaves de outros addons do mesmo jogo que o addon quer receber. |
+| `shortcuts` | não | Os atalhos de teclado do addon (veja abaixo). Pede a permissão `shortcuts`. |
 
 Cada painel:
 
@@ -83,6 +84,34 @@ lista, o número passou do limite) volta ao padrão.
 ```ts
 panel.onState((state) => {
   const segundos = state.options?.segundos !== false;
+});
+```
+
+## Atalhos (`shortcuts`)
+
+O addon declara os atalhos dele, e o host cuida do resto: mostra cada um onde a pessoa configura os atalhos (com o nome
+e a tecla padrão), guarda a tecla escolhida e avisa o addon a cada aperto. Um addon novo ganha atalho só com o
+manifesto, sem mudar o host nem o programa.
+
+```json
+"permissions": ["shortcuts", "overlay"],
+"shortcuts": [
+  { "id": "abrir", "label": { "pt-BR": "Abrir a rota no jogo", "en": "Open the Route in the Game" }, "default": "Ctrl+Alt+KeyR" }
+]
+```
+
+| Campo | O que é |
+| --- | --- |
+| `id` | Único no addon, em kebab-case (até 40). |
+| `label` | O nome (até 60), num idioma só ou por idioma, com o `pt-BR` obrigatório. |
+| `default` | A tecla padrão no formato da página: modificadores (`Ctrl`, `Alt`, `Shift`, `Meta`) e o `code` do teclado (`KeyR`, `Digit1`, `F8`, `PageUp`…). Tecla comum precisa de Ctrl, Alt ou Meta; as F1 a F24 podem ir sozinhas. |
+
+No máximo 6 por addon. Para ouvir, a página (em geral a de fundo, que vive enquanto o addon está ligado) pede:
+
+```ts
+await panel.request("shortcuts.listen", { id: "abrir" });
+panel.onData((data) => {
+  if ((data as { kind?: string; id?: string }).kind === "shortcut" && (data as { id?: string }).id === "abrir") abrirAEdicao();
 });
 ```
 

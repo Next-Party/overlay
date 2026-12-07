@@ -1,3 +1,4 @@
+import { type AddonShortcut, validateShortcuts } from "./atalhos.ts";
 import { type PanelSetting, validateSettings } from "./opcoes.ts";
 import { isPermission, type Permission } from "./permissoes.ts";
 
@@ -42,13 +43,15 @@ export interface Manifest {
   shares?: string[];
   /** As chaves de outros addons do mesmo jogo que este addon quer receber. Sem a chave aqui, nada chega. */
   listens?: string[];
+  /** Os atalhos de teclado do addon (veja atalhos.ts): o host mostra, guarda a tecla escolhida e avisa a cada aperto. */
+  shortcuts?: AddonShortcut[];
 }
 
 export type Validation<T> = { ok: true; value: T } | { ok: false; errors: string[] };
 
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
-const MANIFEST_KEYS = ["id", "name", "game", "description", "version", "interface", "panels", "background", "permissions", "theme", "shares", "listens"];
+const MANIFEST_KEYS = ["id", "name", "game", "description", "version", "interface", "panels", "background", "permissions", "theme", "shares", "listens", "shortcuts"];
 /** Chave de partilha: minúsculas e números, em partes separadas por ponto ou hífen ("eve.intel-systems"). */
 const SHARE_KEY = /^[a-z0-9]+([.-][a-z0-9]+)*$/;
 
@@ -181,6 +184,14 @@ export function validateManifest(value: unknown): Validation<Manifest> {
     // Painel sobre o jogo é justamente a permissão "overlay": quem não a pede não põe nada lá.
     if (panels.length > 0 && Array.isArray(permissions) && !permissions.includes("overlay")) {
       errors.push('permissions: quem tem painéis precisa pedir "overlay"');
+    }
+  }
+
+  if (value.shortcuts !== undefined) {
+    validateShortcuts(value.shortcuts, errors);
+    // Ouvir uma tecla é a permissão "shortcuts": quem declara atalho precisa pedir.
+    if (Array.isArray(value.shortcuts) && value.shortcuts.length > 0 && Array.isArray(permissions) && !permissions.includes("shortcuts")) {
+      errors.push('permissions: quem declara atalhos precisa pedir "shortcuts"');
     }
   }
 

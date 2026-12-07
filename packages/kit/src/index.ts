@@ -5,5 +5,6 @@ export * from "./pedidos.ts";
 export * from "./tema.ts";
 export * from "./layout.ts";
 export * from "./opcoes.ts";
+export * from "./atalhos.ts";
 export * from "./protocolo.ts";
 export * from "./registro.ts";

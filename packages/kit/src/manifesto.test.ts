@@ -76,7 +76,8 @@ describe("manifesto.schema.json", () => {
   };
 
   it("diz o mesmo que o validador: campos, permissões e campos do painel", () => {
-    expect(Object.keys(schema.properties).sort()).toEqual(Object.keys(good).sort());
+    // `shortcuts` é opcional: o manifesto do exemplo não tem.
+    expect(Object.keys(schema.properties).sort()).toEqual([...new Set([...Object.keys(good), "shortcuts"])].sort());
     expect(schema.required.sort()).toEqual(["description", "game", "id", "interface", "name", "panels", "permissions", "version"]);
     expect(schema.properties.permissions!.items!.enum).toEqual(PERMISSION_NAMES);
     // `settings` é opcional: o painel do exemplo não tem.
