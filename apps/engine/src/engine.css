@@ -31,7 +31,7 @@ body {
   color: inherit;
 }
 
-/* O editor: véu escuro com a grade de 40 px para alinhar os painéis. */
+/* O editor: véu escuro com a grade de 20 px (o passo do "encaixar na grade") para alinhar os painéis. */
 .grade {
   position: fixed;
   inset: 0;
@@ -39,7 +39,7 @@ body {
   background-image:
     linear-gradient(var(--overlay-edit-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--overlay-edit-grid) 1px, transparent 1px);
-  background-size: 40px 40px;
+  background-size: 20px 20px;
 }
 
 /* A moldura do painel: vidro com o que está atrás desfocado, linha fina e o traço de cor no canto de cima. */
@@ -495,4 +495,188 @@ body {
 .abrir-editor:hover {
   opacity: 1;
   color: var(--overlay-accent);
+}
+
+/* Sobre o jogo: a barra de título arrasta o painel (sem abrir o editor). */
+.titulo.pega {
+  cursor: grab;
+}
+
+.titulo.pega:active {
+  cursor: grabbing;
+}
+
+/* Recolher e travar, na barra: discretos até o mouse passar pelo painel. */
+.titulo .acoes {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.painel:hover .titulo .acoes,
+.painel.editando .titulo .acoes,
+.titulo .acoes:focus-within,
+.painel.travado .titulo .acoes {
+  opacity: 1;
+}
+
+.painel.travado .titulo .acoes {
+  opacity: 0.55;
+}
+
+.painel.travado:hover .titulo .acoes {
+  opacity: 1;
+}
+
+.recolher svg {
+  transition: transform 0.15s;
+}
+
+.recolher[aria-expanded="false"] svg {
+  transform: rotate(180deg);
+}
+
+.painel.recolhido .titulo {
+  border-bottom: 0;
+}
+
+/* Travado sobre o jogo: o clique atravessa o painel; só o cadeado responde. */
+.painel.travado,
+.painel.travado .corpo,
+.painel.travado iframe {
+  pointer-events: none;
+}
+
+.painel.travado .titulo .acoes {
+  pointer-events: auto;
+}
+
+/* No editor, com o mouse em cima: a borda acende e a barra de ferramentas aparece por cima do painel. */
+.painel.editando:hover,
+.painel.editando:focus-within {
+  border-style: solid;
+  border-color: var(--overlay-accent);
+}
+
+.ferramentas {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--overlay-line-strong);
+  border-radius: var(--overlay-radius);
+  background: var(--overlay-surface);
+  box-shadow: var(--overlay-shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+/* Uma ponte invisível entre o painel e a barra, para o mouse não "sair" do painel no caminho. */
+.ferramentas::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 8px;
+}
+
+.painel.editando:hover .ferramentas,
+.painel.editando:focus-within .ferramentas {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Os controles do editor. */
+.lista-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--overlay-line);
+}
+
+.grupo h2,
+.opcoes h3 {
+  margin: 0;
+  color: var(--overlay-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.opcoes > .grupo {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.fichas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.ficha {
+  overflow: hidden;
+  padding: 6px 8px;
+  border: 1px solid var(--overlay-line-strong);
+  border-radius: var(--overlay-radius);
+  background: var(--overlay-surface-raised);
+  color: var(--overlay-text-muted);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ficha[aria-pressed="true"] {
+  border-color: var(--overlay-accent-strong);
+  background: color-mix(in srgb, var(--overlay-accent-strong) 25%, var(--overlay-surface-raised));
+  color: var(--overlay-text-strong);
+}
+
+.opcao.coluna {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.segmentos {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--overlay-line-strong);
+  border-radius: var(--overlay-radius);
+}
+
+.segmentos button {
+  flex: 1;
+  padding: 4px 6px;
+  border: 0;
+  background: var(--overlay-surface-raised);
+  color: var(--overlay-text-muted);
+  cursor: pointer;
+}
+
+.segmentos button + button {
+  border-left: 1px solid var(--overlay-line);
+}
+
+.segmentos button[aria-checked="true"] {
+  background: var(--overlay-accent-strong);
+  color: var(--overlay-on-accent);
+  font-weight: 600;
 }

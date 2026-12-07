@@ -5,23 +5,67 @@
   "description": "O que um addon entrega: quem é, a página própria, os painéis sobre o jogo e as permissões que pede. A regra completa está em validateManifest (packages/kit/src/manifesto.ts).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "name", "game", "description", "version", "interface", "panels", "permissions"],
+  "required": [
+    "id",
+    "name",
+    "game",
+    "description",
+    "version",
+    "interface",
+    "panels",
+    "permissions"
+  ],
   "properties": {
-    "id": { "$ref": "#/$defs/kebab" },
-    "name": { "type": "string", "minLength": 1, "maxLength": 60 },
-    "game": { "$ref": "#/$defs/kebab" },
-    "description": { "type": "string", "minLength": 1, "maxLength": 300 },
-    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" },
-    "interface": { "$ref": "#/$defs/url" },
-    "background": { "$ref": "#/$defs/url", "description": "Página sem tela que o host mantém aberta e escondida enquanto o addon está instalado (os vigias)." },
-    "theme": { "$ref": "#/$defs/kebab" },
-    "shares": { "$ref": "#/$defs/shareKeys", "description": "Chaves que o addon publica para os outros addons do mesmo jogo." },
-    "listens": { "$ref": "#/$defs/shareKeys", "description": "Chaves de outros addons do mesmo jogo que o addon quer receber." },
+    "id": {
+      "$ref": "#/$defs/kebab"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "game": {
+      "$ref": "#/$defs/kebab"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
+    },
+    "interface": {
+      "$ref": "#/$defs/url"
+    },
+    "background": {
+      "$ref": "#/$defs/url",
+      "description": "Página sem tela que o host mantém aberta e escondida enquanto o addon está instalado (os vigias)."
+    },
+    "theme": {
+      "$ref": "#/$defs/kebab"
+    },
+    "shares": {
+      "$ref": "#/$defs/shareKeys",
+      "description": "Chaves que o addon publica para os outros addons do mesmo jogo."
+    },
+    "listens": {
+      "$ref": "#/$defs/shareKeys",
+      "description": "Chaves de outros addons do mesmo jogo que o addon quer receber."
+    },
     "permissions": {
       "type": "array",
       "uniqueItems": true,
       "items": {
-        "enum": ["game.chatLogs", "game.gameLogs", "clipboard.onShortcut", "game.windows", "shortcuts", "overlay"]
+        "enum": [
+          "game.chatLogs",
+          "game.gameLogs",
+          "clipboard.onShortcut",
+          "game.windows",
+          "shortcuts",
+          "overlay"
+        ]
       }
     },
     "panels": {
@@ -30,19 +74,199 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "name", "url", "width", "position"],
+        "required": [
+          "id",
+          "name",
+          "url",
+          "width",
+          "position"
+        ],
         "properties": {
-          "id": { "$ref": "#/$defs/kebab" },
-          "name": { "type": "string", "minLength": 1, "maxLength": 60 },
-          "url": { "$ref": "#/$defs/url" },
-          "width": { "type": "integer", "minimum": 40, "maximum": 2000 },
+          "id": {
+            "$ref": "#/$defs/kebab"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "url": {
+            "$ref": "#/$defs/url"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 40,
+            "maximum": 2000
+          },
           "position": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["x", "y"],
+            "required": [
+              "x",
+              "y"
+            ],
             "properties": {
-              "x": { "type": "number", "minimum": 0, "maximum": 1 },
-              "y": { "type": "number", "minimum": 0, "maximum": 1 }
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "settings": {
+            "type": "array",
+            "maxItems": 12,
+            "description": "Opções do painel que a pessoa ajusta no cartão de opções, ao lado da prévia. O painel recebe os valores em PanelState.options.",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "label",
+                    "type",
+                    "default"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 40,
+                      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "hint": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "type": {
+                      "const": "toggle"
+                    },
+                    "default": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "label",
+                    "type",
+                    "default",
+                    "options"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 40,
+                      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "hint": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "type": {
+                      "const": "choice"
+                    },
+                    "default": {
+                      "type": "string"
+                    },
+                    "options": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 8,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "value",
+                          "label"
+                        ],
+                        "properties": {
+                          "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 30
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "label",
+                    "type",
+                    "default",
+                    "min",
+                    "max"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 40,
+                      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "hint": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "type": {
+                      "const": "range"
+                    },
+                    "default": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    },
+                    "step": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "unit": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8
+                    }
+                  }
+                }
+              ]
             }
           }
         }
@@ -50,12 +274,20 @@
     }
   },
   "$defs": {
-    "kebab": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "kebab": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
     "shareKeys": {
       "type": "array",
       "uniqueItems": true,
       "maxItems": 32,
-      "items": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$" }
+      "items": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$"
+      }
     },
     "url": {
       "description": "https, http só em localhost/127.0.0.1 ou caminho relativo ao manifesto.",

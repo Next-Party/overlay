@@ -6,10 +6,65 @@
   "version": "0.1.0",
   "interface": "interface.html",
   "panels": [
-    { "id": "relogio", "name": "Relógio", "url": "relogio.html", "width": 220, "position": { "x": 0.02, "y": 0.1 } },
-    { "id": "notas", "name": "Notas", "url": "notas.html", "width": 300, "position": { "x": 0.5, "y": 0.04 } }
+    {
+      "id": "relogio",
+      "name": "Relógio",
+      "url": "relogio.html",
+      "width": 220,
+      "position": {
+        "x": 0.02,
+        "y": 0.1
+      },
+      "settings": [
+        {
+          "id": "segundos",
+          "label": "Mostrar os segundos",
+          "type": "toggle",
+          "default": true
+        },
+        {
+          "id": "formato",
+          "label": "Formato",
+          "type": "choice",
+          "default": "24h",
+          "options": [
+            {
+              "value": "24h",
+              "label": "24 h"
+            },
+            {
+              "value": "12h",
+              "label": "12 h"
+            }
+          ]
+        },
+        {
+          "id": "letra",
+          "label": "Tamanho da hora",
+          "type": "range",
+          "default": 20,
+          "min": 12,
+          "max": 40,
+          "step": 2,
+          "unit": "px",
+          "hint": "Só a hora; o resto segue o tamanho do painel."
+        }
+      ]
+    },
+    {
+      "id": "notas",
+      "name": "Notas",
+      "url": "notas.html",
+      "width": 300,
+      "position": {
+        "x": 0.5,
+        "y": 0.04
+      }
+    }
   ],
   "background": "fundo.html",
-  "permissions": ["overlay"],
+  "permissions": [
+    "overlay"
+  ],
   "theme": "padrao"
 }

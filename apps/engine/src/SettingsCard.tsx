@@ -1,10 +1,44 @@
-import { DEFAULT_LOOK, type InstalledPanel, LAYOUT_LIMITS, type PanelLayout, placeSettings } from "@overlay/kit";
+import { DEFAULT_LOOK, type InstalledPanel, LAYOUT_LIMITS, type OptionValue, type PanelLayout, type PanelSetting, optionValue, placeSettings } from "@overlay/kit";
 import { useLayoutEffect, useRef, useState } from "react";
-import { Range, Switch } from "./controls.tsx";
+import { Range, Segmented, Switch } from "./controls.tsx";
 import { type Height, PREVIEW } from "./tipos.ts";
 import { CloseIcon, ResetIcon } from "./icons.tsx";
 import type { PanelRouter } from "./panel-router.ts";
 import { PanelFrame } from "./PanelFrame.tsx";
+
+/** Uma opção que o addon declarou, com o controle do tipo dela. */
+function AddonSetting({ setting, value, onChange }: { setting: PanelSetting; value: OptionValue; onChange: (value: OptionValue) => void }) {
+  const hint = setting.hint ? <p className="dica">{setting.hint}</p> : null;
+  switch (setting.type) {
+    case "toggle":
+      return (
+        <div>
+          <div className="opcao">
+            <span>{setting.label}</span>
+            <Switch label={setting.label} checked={value === true} onChange={onChange} />
+          </div>
+          {hint}
+        </div>
+      );
+    case "choice":
+      return (
+        <div>
+          <div className="opcao coluna">
+            <span>{setting.label}</span>
+            <Segmented label={setting.label} value={String(value)} options={setting.options} onChange={onChange} />
+          </div>
+          {hint}
+        </div>
+      );
+    case "range":
+      return (
+        <div>
+          <Range label={setting.label} value={Number(value)} min={setting.min} max={setting.max} step={setting.step ?? 1} unit={setting.unit ? ` ${setting.unit}` : ""} onChange={onChange} />
+          {hint}
+        </div>
+      );
+  }
+}
 
 /**
  * O cartão de opções de um painel: as opções à esquerda e, à direita, a prévia, uma cópia do painel que muda junto
@@ -26,6 +60,8 @@ export function SettingsDock({
   onClose: () => void;
 }) {
   const name = panel.panel.name;
+  const settings = panel.panel.settings ?? [];
+  const setOption = (id: string, value: OptionValue) => onChange({ options: { ...layout.options, [id]: value } });
   const dock = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
 
@@ -55,13 +91,22 @@ export function SettingsDock({
         <div className="opcoes">
           <header>
             <h2>{name}</h2>
-            <button type="button" className="icone" aria-label="Voltar ao padrão" title="Voltar ao padrão" onClick={() => onChange({ scale: DEFAULT_LOOK.scale, opacity: DEFAULT_LOOK.opacity, locked: false, width: undefined, height: undefined })}>
+            <button type="button" className="icone" aria-label="Voltar ao padrão" title="Voltar ao padrão" onClick={() => onChange({ scale: DEFAULT_LOOK.scale, opacity: DEFAULT_LOOK.opacity, locked: false, collapsed: false, width: undefined, height: undefined, options: undefined })}>
               <ResetIcon />
             </button>
             <button type="button" className="icone" aria-label="Fechar as opções" title="Fechar as opções" onClick={onClose}>
               <CloseIcon />
             </button>
           </header>
+          {settings.length > 0 ? (
+            <div className="grupo">
+              <h3>{panel.addonName}</h3>
+              {settings.map((setting) => (
+                <AddonSetting key={setting.id} setting={setting} value={optionValue(setting, layout.options?.[setting.id])} onChange={(value) => setOption(setting.id, value)} />
+              ))}
+            </div>
+          ) : null}
+          <h3>Painel</h3>
           <div className="opcao">
             <span>Mostrar</span>
             <Switch label="Mostrar" checked={layout.visible} onChange={(visible) => onChange({ visible })} />
@@ -69,6 +114,10 @@ export function SettingsDock({
           <div className="opcao">
             <span>Travar</span>
             <Switch label="Travar" checked={layout.locked} onChange={(locked) => onChange({ locked })} />
+          </div>
+          <div className="opcao">
+            <span>Recolhido</span>
+            <Switch label="Recolhido" checked={layout.collapsed === true} onChange={(collapsed) => onChange({ collapsed })} />
           </div>
           <p className="dica">Tamanho, largura e altura: puxe o canto e as bordas do painel.</p>
           <Range label="Opacidade" value={layout.opacity} min={LAYOUT_LIMITS.opacity[0]} max={LAYOUT_LIMITS.opacity[1]} onChange={(opacity) => onChange({ opacity })} />

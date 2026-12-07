@@ -1,15 +1,20 @@
-import { dragTo, type InstalledPanel, type PanelLayout, panelSandbox, placePanel, resizeSide, resizeTo } from "@overlay/kit";
+import { dragTo, type InstalledPanel, type PanelLayout, panelSandbox, placePanel, resizeSide, resizeTo, snapTo } from "@overlay/kit";
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef } from "react";
 import type { Height } from "./tipos.ts";
-import { GearIcon } from "./icons.tsx";
+import { ChevronIcon, GearIcon, LockIcon, TrashIcon, UnlockIcon } from "./icons.tsx";
 import type { PanelRouter } from "./panel-router.ts";
 
 /** Antes de o painel dizer a altura dele. */
 const START_HEIGHT = 48;
 
 /**
- * A moldura de um painel: barra de título, o iframe isolado e, no editor, a capa que deixa arrastar e a alça de
- * tamanho. Na prévia do cartão de opções é uma cópia parada, no tamanho e na opacidade escolhidos.
+ * A moldura de um painel: barra de título, o iframe isolado e as alças.
+ *
+ * - Sobre o jogo: arrasta pela barra de título, sem abrir o editor. A seta recolhe o painel até a barra; o cadeado
+ *   trava: travado, o painel não anda e o clique atravessa até o jogo (só o cadeado responde, para destravar).
+ * - No editor: arrasta pelo painel inteiro, muda o tamanho pelas alças e, com o mouse em cima, mostra a barra de
+ *   ferramentas (travar, opções e tirar da tela).
+ * - Na prévia do cartão de opções: uma cópia parada, no tamanho e na opacidade escolhidos.
  */
 export function PanelFrame({
   panel,
@@ -19,9 +24,11 @@ export function PanelFrame({
   editing,
   hidden = false,
   preview = false,
+  snap = false,
   router,
   onChange,
   onSettings,
+  onRemove,
   onKeyDown,
   onHover,
 }: {
@@ -33,11 +40,15 @@ export function PanelFrame({
   editing: boolean;
   hidden?: boolean;
   preview?: boolean;
+  /** Arrastar encaixa na grade. */
+  snap?: boolean;
   router: PanelRouter;
   onChange?: (next: Partial<PanelLayout>) => void;
   onSettings?: () => void;
+  /** Tira o painel da tela (volta pela lista do editor). */
+  onRemove?: () => void;
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
-  /** Fora do editor: o mouse entrou (true) ou saiu (false) deste painel. */
+  /** Fora do editor: o mouse entrou (true) ou saiu (false) de onde o painel responde. */
   onHover?: (over: boolean) => void;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
@@ -50,12 +61,15 @@ export function PanelFrame({
     return () => router.unregister(frameKey, target);
   }, [frameKey, url, router]);
 
-  const movable = editing && !preview && !layout.locked && onChange !== undefined;
+  const live = !preview && onChange !== undefined;
+  const movable = live && !layout.locked;
+  const playing = !editing && !preview;
+  const collapsed = layout.collapsed === true && !preview;
   // A largura e a altura máxima escolhidas (sem elas, a do manifesto e a do conteúdo). Passou da altura, rola por dentro.
   const width = layout.width ?? panel.panel.width;
   const empty = height?.empty === true;
   const content = height?.height ?? START_HEIGHT;
-  const frameHeight = empty ? 0 : layout.height === undefined ? content : Math.min(content, layout.height);
+  const frameHeight = empty || collapsed ? 0 : layout.height === undefined ? content : Math.min(content, layout.height);
   const background = `color-mix(in srgb, var(--overlay-panel-bg) ${layout.opacity}%, transparent)`;
   const style: CSSProperties = preview
     ? ({ width, backgroundColor: background, zoom: layout.scale / 100 } as CSSProperties)
@@ -68,16 +82,16 @@ export function PanelFrame({
         ...(hidden ? { visibility: "hidden" as const, pointerEvents: "none" as const } : {}),
       };
 
-  function onPointerDown(event: PointerEvent<HTMLElement>) {
+  /** Arrastar (pela barra sobre o jogo, pelo painel inteiro no editor) e as alças de tamanho (só no editor). */
+  function startDrag(event: PointerEvent<HTMLElement>, element: HTMLElement) {
     if (!movable || !onChange || event.button !== 0) return;
-    const element = event.currentTarget;
     const size = element.getBoundingClientRect();
     const area = { width: window.innerWidth, height: window.innerHeight };
     const from = { x: event.clientX, y: event.clientY };
     const target = event.target as HTMLElement;
-    const side = target.dataset.resize as "left" | "right" | undefined;
+    const side = editing ? (target.dataset.resize as "left" | "right" | undefined) : undefined;
     // As bordas mudam a largura ("w") ou a altura máxima ("h"); a alça do canto, o tamanho (escala).
-    const edge = target.dataset.size as "w" | "h" | undefined;
+    const edge = editing ? (target.dataset.size as "w" | "h" | undefined) : undefined;
     const start = { x: layout.x, y: layout.y, scale: layout.scale };
     const zoom = layout.scale / 100;
     const startWidth = width;
@@ -91,47 +105,111 @@ export function PanelFrame({
       if (edge === "w") onChange({ width: startWidth + (growsRight ? dx : -dx) / zoom / Math.max(0.5, growsRight ? 1 - layout.x : layout.x) });
       else if (edge === "h") onChange({ height: startHeight + dy / zoom / Math.max(0.5, 1 - layout.y) });
       else if (side) onChange({ scale: resizeTo(start, dx, size.width, side) });
-      else onChange(dragTo(start, { dx, dy }, area, size));
+      else {
+        const place = dragTo(start, { dx, dy }, area, size);
+        onChange(snap ? snapTo(place, area, size) : place);
+      }
     };
-    element.onlostpointercapture = () => {
+    const end = () => {
       element.onpointermove = null;
+      element.onpointerup = null;
+      element.onlostpointercapture = null;
     };
+    // Soltar o botão encerra mesmo se a captura não tiver avisado a perda (alguns eventos sintéticos não avisam).
+    element.onpointerup = end;
+    element.onlostpointercapture = end;
   }
+
+  // Sobre o jogo, o travado só responde no cadeado: o resto deixa o clique ir ao jogo.
+  const hoverAll = playing && !layout.locked && onHover;
+  const hoverHandlers = (on: boolean) =>
+    on && onHover
+      ? {
+          onPointerEnter: () => onHover(true),
+          // O painel que aparece debaixo do mouse parado não recebe "enter": o primeiro movimento avisa.
+          onPointerMove: () => onHover(true),
+          onPointerLeave: () => onHover(false),
+        }
+      : {};
+
+  const stop = { onPointerDown: (event: PointerEvent) => event.stopPropagation() };
+  const name = panel.panel.name;
 
   return (
     <section
-      aria-label={`${panel.addonName}: ${panel.panel.name}`}
+      aria-label={`${panel.addonName}: ${name}`}
       data-painel={preview ? undefined : frameKey}
       tabIndex={editing && !preview ? 0 : undefined}
-      onPointerDown={onPointerDown}
-      onPointerEnter={editing || preview ? undefined : () => onHover?.(true)}
-      // O painel que aparece debaixo do mouse parado não recebe "enter": o primeiro movimento avisa.
-      onPointerMove={editing || preview ? undefined : () => onHover?.(true)}
-      onPointerLeave={editing || preview ? undefined : () => onHover?.(false)}
+      onPointerDown={editing ? (event) => startDrag(event, event.currentTarget) : undefined}
+      {...hoverHandlers(Boolean(hoverAll))}
       onKeyDown={onKeyDown}
       style={style}
-      className={["painel", preview && "previa", editing && !preview && "editando", movable && "livre"].filter(Boolean).join(" ")}
+      className={[
+        "painel",
+        preview && "previa",
+        editing && !preview && "editando",
+        editing && movable && "livre",
+        playing && layout.locked && "travado",
+        collapsed && "recolhido",
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
-      <header className="titulo">
-        <span>{panel.panel.name}</span>
-        {onSettings ? (
-          <button
-            type="button"
-            className="icone"
-            aria-label={`Opções de ${panel.panel.name}`}
-            title={`Opções de ${panel.panel.name}`}
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={onSettings}
-          >
-            <GearIcon />
+      {editing && live ? (
+        <div className="ferramentas" {...stop}>
+          <button type="button" className="icone" aria-pressed={layout.locked} aria-label={layout.locked ? `Destravar ${name}` : `Travar ${name}`} title={layout.locked ? "Destravar: volta a mover" : "Travar: não move e o clique vai ao jogo"} onClick={() => onChange?.({ locked: !layout.locked })}>
+            {layout.locked ? <LockIcon /> : <UnlockIcon />}
           </button>
+          {onSettings ? (
+            <button type="button" className="icone" aria-label={`Opções de ${name}`} title="Opções" onClick={onSettings}>
+              <GearIcon />
+            </button>
+          ) : null}
+          {onRemove ? (
+            <button type="button" className="icone" aria-label={`Tirar ${name} da tela`} title="Tirar da tela (volta pela lista)" onClick={onRemove}>
+              <TrashIcon />
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      <header
+        className={["titulo", playing && movable && "pega"].filter(Boolean).join(" ")}
+        onPointerDown={playing ? (event) => startDrag(event, event.currentTarget.parentElement as HTMLElement) : undefined}
+      >
+        <span>{name}</span>
+        {live ? (
+          <span className="acoes" {...stop} {...hoverHandlers(playing && Boolean(layout.locked))}>
+            <button
+              type="button"
+              className="icone recolher"
+              aria-expanded={!collapsed}
+              aria-label={collapsed ? `Abrir ${name}` : `Recolher ${name}`}
+              title={collapsed ? "Abrir" : "Recolher"}
+              onClick={() => onChange?.({ collapsed: !collapsed })}
+            >
+              <ChevronIcon />
+            </button>
+            {/* No editor, o cadeado fica na barra de ferramentas em cima do painel. */}
+            {editing ? null : (
+              <button
+                type="button"
+                className="icone"
+                aria-pressed={layout.locked}
+                aria-label={layout.locked ? `Destravar ${name}` : `Travar ${name}`}
+                title={layout.locked ? "Destravar: volta a mover e a clicar" : "Travar: não move e o clique vai ao jogo"}
+                onClick={() => onChange?.({ locked: !layout.locked })}
+              >
+                {layout.locked ? <LockIcon /> : <UnlockIcon />}
+              </button>
+            )}
+          </span>
         ) : null}
       </header>
       <div className="corpo">
-        {empty && (editing || preview) ? <p className="vazio">Nada para mostrar agora.</p> : null}
+        {empty && (editing || preview) && !collapsed ? <p className="vazio">Nada para mostrar agora.</p> : null}
         <iframe
           ref={frame}
-          title={`${panel.addonName}: ${panel.panel.name}`}
+          title={`${panel.addonName}: ${name}`}
           src={url}
           sandbox={panelSandbox(url, window.location.origin)}
           referrerPolicy="no-referrer"
@@ -140,7 +218,7 @@ export function PanelFrame({
         />
         {editing ? <div className="capa" /> : null}
       </div>
-      {movable ? (
+      {editing && movable ? (
         <>
           <span data-resize={resizeSide(layout.x)} className={`alca ${resizeSide(layout.x) === "left" ? "esquerda" : "direita"}`} title="Tamanho" />
           <span data-size="w" className={`borda largura ${resizeSide(layout.x) === "left" ? "esquerda" : "direita"}`} title="Largura" />

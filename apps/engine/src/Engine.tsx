@@ -5,6 +5,7 @@ import {
   isPanelUrl,
   type Layout,
   nudge,
+  panelOptions,
   type PanelLayout,
   type PanelState,
   readLayout,
@@ -19,6 +20,7 @@ import { PanelFrame } from "./PanelFrame.tsx";
 import { PanelRouter } from "./panel-router.ts";
 import { SettingsDock } from "./SettingsCard.tsx";
 import { type Height, PREVIEW } from "./tipos.ts";
+import { type Preferences, readPreferences, savePreferences } from "./preferencias.ts";
 
 const READY_EVERY_MS = 500;
 
@@ -44,6 +46,14 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
   const interacting = useRef(new Set<string>());
   const emptyNow = useRef<Record<string, boolean>>({});
   const [selected, setSelected] = useState<string | null>(null);
+  const [prefs, setPrefs] = useState<Preferences>(readPreferences);
+  const changePrefs = useCallback((next: Partial<Preferences>) => {
+    setPrefs((current) => {
+      const updated = { ...current, ...next };
+      savePreferences(updated);
+      return updated;
+    });
+  }, []);
   const theme = useRef<ThemeVariables>({});
   const applied = useRef<string[]>([]);
   const editing = mode.editing;
@@ -56,8 +66,11 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
 
   const stateOf = useCallback((key: string, current = latest.current): PanelState => {
     const preview = key.endsWith(PREVIEW);
-    const panel = current.layout[preview ? key.slice(0, -PREVIEW.length) : key];
-    return { editing: current.editing, visible: panel?.visible ?? true, scale: panel?.scale ?? 100, opacity: panel?.opacity ?? 80, preview };
+    const base = preview ? key.slice(0, -PREVIEW.length) : key;
+    const panel = current.layout[base];
+    const settings = current.panels.find((item) => item.key === base)?.panel.settings;
+    const options = panelOptions(settings, panel?.options);
+    return { editing: current.editing, visible: panel?.visible ?? true, scale: panel?.scale ?? 100, opacity: panel?.opacity ?? 80, preview, ...(settings?.length ? { options } : {}) };
   }, []);
 
   const setTheme = useCallback(
@@ -223,7 +236,7 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
   const shown = mode.hidden && !editing ? panels.filter((panel) => raised.has(panel.key)) : panels;
   // Painel que sumiu com o mouse em cima não avisa a saída: some da conta aqui.
   // O botão que abre o editor sobre o jogo: fora do editor, com a sobreposição à mostra e algum painel instalado.
-  const editButton = configured && !editing && !mode.hidden && panels.length > 0;
+  const editButton = configured && prefs.button && !editing && !mode.hidden && panels.length > 0;
   const visibleKeys = [
     ...panels.filter((panel) => shown.includes(panel) && layout[panel.key]?.visible !== false && heights[panel.key]?.empty !== true).map((panel) => panel.key),
     ...(editButton ? [EDIT_BUTTON] : []),
@@ -277,8 +290,10 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
             editing={editing}
             hidden={hidden}
             router={router}
+            snap={prefs.snap}
             onChange={(next) => change(panel.key, next)}
             onSettings={editing ? () => setSelected(panel.key) : undefined}
+            onRemove={editing ? () => change(panel.key, { visible: false }) : undefined}
             onKeyDown={(event) => onArrow(event, panel.key)}
             onHover={hidden ? undefined : (over) => hover(panel.key, over)}
           />
@@ -294,7 +309,9 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
           onClose={() => setSelected(null)}
         />
       ) : null}
-      {editing && !selectedPanel ? <EditorList panels={panels} layout={layout} shortcuts={shortcuts} onChange={change} onSettings={setSelected} onDone={leave} /> : null}
+      {editing && !selectedPanel ? (
+        <EditorList panels={panels} layout={layout} shortcuts={shortcuts} prefs={prefs} onPrefs={changePrefs} onChange={change} onSettings={setSelected} onDone={leave} />
+      ) : null}
     </div>
   );
 }

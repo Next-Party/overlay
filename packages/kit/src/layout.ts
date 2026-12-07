@@ -1,3 +1,5 @@
+import { type OptionValue, readSavedOptions } from "./opcoes.ts";
+
 /**
  * Onde cada painel fica e como aparece. A posição é fração do espaço livre (0 = encostado à esquerda ou em cima,
  * 1 = à direita ou embaixo), não pixel: o mesmo layout vale em qualquer monitor e resolução.
@@ -16,6 +18,10 @@ export interface PanelLayout {
   width?: number;
   /** Altura máxima escolhida em px (antes do `scale`); passou dela, o painel rola por dentro. Sem ela, a do conteúdo. */
   height?: number;
+  /** Recolhido: só a barra de título aparece; o painel segue vivo por baixo. */
+  collapsed?: boolean;
+  /** O que a pessoa escolheu nas opções que o addon declarou para o painel (`settings`). */
+  options?: Record<string, OptionValue>;
 }
 
 /** Os limites da largura e da altura escolhidas, em px. */
@@ -70,6 +76,9 @@ export function readLayout(raw: string | null, defaults: Record<string, { x: num
         if (typeof value === "number" && Number.isFinite(value)) panel[name] = clamp(value, LAYOUT_LIMITS[name]);
       }
       for (const name of ["visible", "locked"] as const) if (typeof values[name] === "boolean") panel[name] = values[name];
+      if (values.collapsed === true) panel.collapsed = true;
+      const options = readSavedOptions(values.options);
+      if (options) panel.options = options;
       for (const name of ["width", "height"] as const) {
         const value = values[name];
         if (typeof value === "number" && Number.isFinite(value)) panel[name] = Math.round(clamp(value, SIZE_LIMITS[name]));
@@ -119,6 +128,20 @@ export function dragTo(start: { x: number; y: number }, delta: { dx: number; dy:
     x: clamp(start.x + delta.dx / Math.max(1, area.width - panel.width), LAYOUT_LIMITS.x),
     y: clamp(start.y + delta.dy / Math.max(1, area.height - panel.height), LAYOUT_LIMITS.y),
   };
+}
+
+/** O passo da grade do editor, em px. */
+export const GRID_STEP = 20;
+
+/** Encaixa o lugar na grade: o canto do painel cai num múltiplo do passo (as bordas da tela também valem). */
+export function snapTo(place: { x: number; y: number }, area: Size, panel: Size, step = GRID_STEP): { x: number; y: number } {
+  const axis = (fraction: number, free: number) => {
+    if (free <= 0) return clamp(fraction, [0, 1]);
+    const pixels = fraction * free;
+    const snapped = Math.abs(free - pixels) < step / 2 ? free : Math.round(pixels / step) * step;
+    return clamp(snapped / free, [0, 1]);
+  };
+  return { x: axis(place.x, area.width - panel.width), y: axis(place.y, area.height - panel.height) };
 }
 
 /**

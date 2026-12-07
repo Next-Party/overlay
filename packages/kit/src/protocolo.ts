@@ -1,5 +1,6 @@
 import type { ManifestPanel } from "./manifesto.ts";
 import type { Permission } from "./permissoes.ts";
+import type { OptionValue } from "./opcoes.ts";
 import { cleanThemeVariables, type ThemeVariables } from "./tema.ts";
 
 /**
@@ -18,6 +19,8 @@ export interface PanelState {
   opacity: number;
   /** É a cópia da prévia no cartão de opções: pode mostrar dados de exemplo. */
   preview: boolean;
+  /** O valor de cada opção que o addon declarou para o painel (`settings` do manifesto), já com os padrões. */
+  options?: Record<string, OptionValue>;
 }
 
 /** Um painel instalado, como o host o entrega ao motor. */

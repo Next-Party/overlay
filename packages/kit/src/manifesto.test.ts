@@ -79,7 +79,8 @@ describe("manifesto.schema.json", () => {
     expect(Object.keys(schema.properties).sort()).toEqual(Object.keys(good).sort());
     expect(schema.required.sort()).toEqual(["description", "game", "id", "interface", "name", "panels", "permissions", "version"]);
     expect(schema.properties.permissions!.items!.enum).toEqual(PERMISSION_NAMES);
-    expect(Object.keys(schema.properties.panels!.items!.properties!).sort()).toEqual(Object.keys(good.panels[0]!).sort());
+    // `settings` é opcional: o painel do exemplo não tem.
+    expect(Object.keys(schema.properties.panels!.items!.properties!).sort()).toEqual([...Object.keys(good.panels[0]!), "settings"].sort());
   });
 
   it("shares e listens: listas de chaves sem repetir", () => {

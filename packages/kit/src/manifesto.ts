@@ -1,3 +1,4 @@
+import { type PanelSetting, validateSettings } from "./opcoes.ts";
 import { isPermission, type Permission } from "./permissoes.ts";
 
 /** Um painel que o addon põe sobre o jogo. */
@@ -11,6 +12,8 @@ export interface ManifestPanel {
   width: number;
   /** Onde nasce: fração do espaço livre da tela (0 = esquerda/em cima, 1 = direita/embaixo). */
   position: { x: number; y: number };
+  /** As opções do painel que a pessoa ajusta no cartão de opções, ao lado da prévia (veja opcoes.ts). */
+  settings?: PanelSetting[];
 }
 
 /** O manifesto de um addon. Formato documentado em docs/manifesto.md e em manifesto.schema.json. */
@@ -51,7 +54,7 @@ const SHARE_KEY = /^[a-z0-9]+([.-][a-z0-9]+)*$/;
 
 /** Chaves demais numa lista viram um canal aberto entre addons. */
 export const MAX_SHARE_KEYS = 32;
-const PANEL_KEYS = ["id", "name", "url", "width", "position"];
+const PANEL_KEYS = ["id", "name", "url", "width", "position", "settings"];
 
 /** Nomes das outras páginas do addon nas mensagens (`to`): nenhum painel pode usar. */
 export const RESERVED_PANEL_IDS = ["background", "interface"];
@@ -126,6 +129,7 @@ function validatePanel(value: unknown, index: number, errors: string[]): void {
   } else {
     unknownKeys(position, ["x", "y"], `${path}position.`, errors);
   }
+  if (value.settings !== undefined) validateSettings(value.settings, `${path}settings`, errors);
 }
 
 /** Confere o manifesto inteiro; as mensagens dizem o campo e o que faltou, para a revisão do PR. */

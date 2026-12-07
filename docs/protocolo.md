@@ -34,7 +34,7 @@ Vale para o painel (com o motor) e para a página de fundo e a interface (com o 
 | --- | --- | --- |
 | `init` | `addon`, `panel`, `role`, `theme`, `state` | A resposta ao `ready`. `role` é `panel`, `background` ou `interface`. |
 | `theme` | `theme` | As variáveis do tema; o SDK aplica no `<html>` e tira as do tema anterior. |
-| `state` | `state` | `{ editing, visible, scale, opacity, preview }`. `preview` é a cópia da prévia no cartão de opções: pode mostrar dados de exemplo. |
+| `state` | `state` | `{ editing, visible, scale, opacity, preview, options? }`. `preview` é a cópia da prévia no cartão de opções: pode mostrar dados de exemplo. `options` traz o valor de cada opção que o painel declarou em `settings` no manifesto (já com os padrões). |
 | `data` | `data`, `from?` | Um dado do host (`from: "host"`) ou de outra página do addon (`from`: o id do painel, `background` ou `interface`). |
 | `reply` | `id`, `ok`, `data?`, `error?` | A resposta a um `request`. |
 

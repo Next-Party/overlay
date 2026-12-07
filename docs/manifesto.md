@@ -47,8 +47,41 @@ Cada painel:
 | `url` | A página do painel. |
 | `width` | A largura em px no tamanho 100% (de 40 a 2000). A altura é a que o painel informa. |
 | `position` | Onde nasce: `{ "x", "y" }` em frações de 0 a 1 do espaço livre (0 = esquerda/em cima, 1 = direita/embaixo). Fração e não pixel, para valer em qualquer resolução. |
+| `settings` | Opcional. As opções do painel que a pessoa ajusta no cartão de opções, ao lado da prévia (veja abaixo). |
 
 Campo desconhecido é erro: assim um erro de digitação não passa calado.
+
+## Opções do painel (`settings`)
+
+O que muda o jeito de um painel aparecer sobre o jogo (quantas linhas, o que mostrar, o formato) fica no próprio
+painel: o motor mostra as opções no cartão de opções dele, ao lado da prévia, guarda a escolha da pessoa e manda os
+valores ao painel em `state.options`. O painel só lê; a regra de negócio continua na interface do addon.
+
+```json
+"settings": [
+  { "id": "segundos", "label": "Mostrar os segundos", "type": "toggle", "default": true },
+  { "id": "formato", "label": "Formato", "type": "choice", "default": "24h",
+    "options": [{ "value": "24h", "label": "24 h" }, { "value": "12h", "label": "12 h" }] },
+  { "id": "letra", "label": "Tamanho da hora", "type": "range", "default": 20, "min": 12, "max": 40, "step": 2, "unit": "px",
+    "hint": "Só a hora; o resto segue o tamanho do painel." }
+]
+```
+
+| Tipo | Campos | O painel recebe |
+| --- | --- | --- |
+| `toggle` | `default` (true/false) | `true` ou `false` |
+| `choice` | `options` (de 2 a 8 `{ value, label }`), `default` (um dos `value`) | o `value` escolhido |
+| `range` | `min`, `max`, `default`, `step` e `unit` opcionais | o número, dentro de `min` e `max` |
+
+Todas têm `id` (kebab-case, único no painel), `label` (até 40 letras) e `hint` opcional (até 120). No máximo 12
+opções por painel: o que é grande vai para a interface do addon. Valor guardado que não serve mais (a escolha saiu da
+lista, o número passou do limite) volta ao padrão.
+
+```ts
+panel.onState((state) => {
+  const segundos = state.options?.segundos !== false;
+});
+```
 
 ## Endereços
 
