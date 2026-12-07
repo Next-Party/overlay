@@ -471,11 +471,12 @@ body {
   }
 }
 
-/* O botão que abre o editor sobre o jogo (como o atalho de editar), no canto de cima à direita. */
+/* O botão que abre o editor sobre o jogo (como o atalho de editar): no meio do topo, longe dos botões das janelas. */
 .abrir-editor {
   position: fixed;
-  top: 8px;
-  right: 8px;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
