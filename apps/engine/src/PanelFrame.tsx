@@ -90,6 +90,8 @@ export function PanelFrame({
       tabIndex={editing && !preview ? 0 : undefined}
       onPointerDown={onPointerDown}
       onPointerEnter={editing || preview ? undefined : () => onHover?.(true)}
+      // O painel que aparece debaixo do mouse parado não recebe "enter": o primeiro movimento avisa.
+      onPointerMove={editing || preview ? undefined : () => onHover?.(true)}
       onPointerLeave={editing || preview ? undefined : () => onHover?.(false)}
       onKeyDown={onKeyDown}
       style={style}

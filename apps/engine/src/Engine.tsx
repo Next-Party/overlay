@@ -36,6 +36,8 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
   // Com tudo escondido, os painéis que estavam vazios e abriram depois (o atalho do addon): esses aparecem.
   const [raised, setRaised] = useState<ReadonlySet<string>>(new Set());
   const hiddenNow = useRef(false);
+  /** Os painéis com o mouse e o teclado pedidos (`overlay.interact`): esconder tudo não os derruba abertos e invisíveis. */
+  const interacting = useRef(new Set<string>());
   const emptyNow = useRef<Record<string, boolean>>({});
   const [selected, setSelected] = useState<string | null>(null);
   const theme = useRef<ThemeVariables>({});
@@ -83,7 +85,7 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
         case "mode":
           setMode({ editing: message.editing, hidden: message.hidden });
           // Esconder de novo esconde também o que tinha aberto.
-          if (message.hidden && !hiddenNow.current) setRaised(new Set());
+          if (message.hidden && !hiddenNow.current) setRaised(new Set(interacting.current));
           hiddenNow.current = message.hidden;
           if (!message.editing) setSelected(null);
           return;
@@ -145,6 +147,9 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
             }
             // Quem pede o mouse aparece, mesmo com tudo escondido.
             setRaised((set) => (set.has(key) ? set : new Set(set).add(key)));
+            interacting.current.add(key);
+          } else if (message.name === "overlay.interact") {
+            interacting.current.delete(key);
           }
           host.send({ type: "request", panel: panel.key, addon: panel.addon, permissions: panel.permissions, id: message.id, name: message.name, data: message.data });
       }
