@@ -221,8 +221,14 @@ export function PanelFrame({
       {editing && movable ? (
         <>
           <span data-resize={resizeSide(layout.x)} className={`alca ${resizeSide(layout.x) === "left" ? "esquerda" : "direita"}`} title="Tamanho" />
-          <span data-size="w" className={`borda largura ${resizeSide(layout.x) === "left" ? "esquerda" : "direita"}`} title="Largura" />
-          <span data-size="h" className="borda altura" title="Altura" />
+          {/* Dois cliques numa borda soltam o limite: a largura volta à do addon e a altura, à do conteúdo. */}
+          <span
+            data-size="w"
+            className={`borda largura ${resizeSide(layout.x) === "left" ? "esquerda" : "direita"}`}
+            title="Largura (dois cliques voltam à do addon)"
+            onDoubleClick={() => onChange?.({ width: undefined })}
+          />
+          <span data-size="h" className="borda altura" title="Altura máxima (dois cliques soltam: o painel mostra tudo)" onDoubleClick={() => onChange?.({ height: undefined })} />
         </>
       ) : null}
     </section>

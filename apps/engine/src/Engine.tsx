@@ -12,7 +12,7 @@ import {
   type Shortcuts,
   type ThemeVariables,
 } from "@overlay/kit";
-import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type KeyboardEvent, type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EditorList } from "./EditorList.tsx";
 import { GearIcon } from "./icons.tsx";
 import type { HostLink } from "./host-link.ts";
@@ -258,21 +258,15 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
     <div className="motor" data-editando={editing}>
       {editing ? <div className="grade" /> : null}
       {editButton ? (
-        <button
-          type="button"
-          className="abrir-editor"
-          aria-label="Editar a sobreposição"
-          title="Editar a sobreposição"
-          onPointerEnter={() => hover(EDIT_BUTTON, true)}
-          onPointerMove={() => hover(EDIT_BUTTON, true)}
-          onPointerLeave={() => hover(EDIT_BUTTON, false)}
-          onClick={() => {
+        <EditButton
+          at={prefs.buttonAt}
+          onHover={(over) => hover(EDIT_BUTTON, over)}
+          onMove={(buttonAt) => changePrefs({ buttonAt })}
+          onOpen={() => {
             hover(EDIT_BUTTON, false);
             host.send({ type: "edit" });
           }}
-        >
-          <GearIcon />
-        </button>
+        />
       ) : null}
       {panels.map((panel) => {
         const place = layout[panel.key];
@@ -313,5 +307,68 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
         <EditorList panels={panels} layout={layout} shortcuts={shortcuts} prefs={prefs} onPrefs={changePrefs} onChange={change} onSettings={setSelected} onDone={leave} />
       ) : null}
     </div>
+  );
+}
+
+/** Quanto o mouse anda com o botão apertado para virar arrasto (e não clique). */
+const DRAG_THRESHOLD = 4;
+
+/**
+ * O botão do editor sobre o jogo: clicar abre o editor; arrastar leva o botão para onde a pessoa quiser (o lugar fica
+ * guardado neste PC, em frações da tela).
+ */
+function EditButton({ at, onHover, onMove, onOpen }: { at: { x: number; y: number }; onHover: (over: boolean) => void; onMove: (at: { x: number; y: number }) => void; onOpen: () => void }) {
+  const dragged = useRef(false);
+
+  function onPointerDown(event: PointerEvent<HTMLButtonElement>) {
+    if (event.button !== 0) return;
+    const element = event.currentTarget;
+    const from = { x: event.clientX, y: event.clientY };
+    const start = element.getBoundingClientRect();
+    dragged.current = false;
+    element.setPointerCapture(event.pointerId);
+    element.onpointermove = (move) => {
+      const dx = move.clientX - from.x;
+      const dy = move.clientY - from.y;
+      if (!dragged.current && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+      dragged.current = true;
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      // O centro do botão, preso dentro da tela.
+      const x = Math.min(width - start.width / 2, Math.max(start.width / 2, start.left + start.width / 2 + dx));
+      const y = Math.min(height - start.height, Math.max(0, start.top + dy));
+      onMove({ x: x / width, y: y / Math.max(1, height - start.height) });
+    };
+    const end = () => {
+      element.onpointermove = null;
+      element.onpointerup = null;
+      element.onlostpointercapture = null;
+    };
+    element.onpointerup = end;
+    element.onlostpointercapture = end;
+  }
+
+  return (
+    <button
+      type="button"
+      className="abrir-editor"
+      aria-label="Editar a sobreposição"
+      title="Editar a sobreposição (arraste para mudar de lugar)"
+      style={{ left: `${at.x * 100}%`, top: `calc(${at.y} * (100% - 28px))` }}
+      onPointerDown={onPointerDown}
+      onPointerEnter={() => onHover(true)}
+      onPointerMove={() => onHover(true)}
+      onPointerLeave={() => onHover(false)}
+      onClick={() => {
+        // Soltar depois de arrastar não abre o editor.
+        if (dragged.current) {
+          dragged.current = false;
+          return;
+        }
+        onOpen();
+      }}
+    >
+      <GearIcon />
+    </button>
   );
 }

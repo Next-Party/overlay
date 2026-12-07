@@ -121,6 +121,22 @@ export function SettingsDock({
             <Switch label="Recolhido" checked={layout.collapsed === true} onChange={(collapsed) => onChange({ collapsed })} />
           </div>
           <p className="dica">Tamanho, largura e altura: puxe o canto e as bordas do painel.</p>
+          {layout.height !== undefined ? (
+            <div className="opcao">
+              <span>{`Altura limitada a ${layout.height} px: o resto rola por dentro`}</span>
+              <button type="button" className="botao pequeno" onClick={() => onChange({ height: undefined })}>
+                Mostrar tudo
+              </button>
+            </div>
+          ) : null}
+          {layout.width !== undefined ? (
+            <div className="opcao">
+              <span>{`Largura de ${layout.width} px`}</span>
+              <button type="button" className="botao pequeno" onClick={() => onChange({ width: undefined })}>
+                A do addon
+              </button>
+            </div>
+          ) : null}
           <Range label="Opacidade" value={layout.opacity} min={LAYOUT_LIMITS.opacity[0]} max={LAYOUT_LIMITS.opacity[1]} onChange={(opacity) => onChange({ opacity })} />
         </div>
         <div className="previa-area">
