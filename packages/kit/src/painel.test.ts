@@ -86,6 +86,32 @@ describe("connectPanel", () => {
     await expect(refused).rejects.toThrow("sem permissão");
   });
 
+  it("clicar num campo de texto do painel pede o teclado; sair do campo o devolve", async () => {
+    const { self, host, panel } = setup();
+    self.deliver(host, "https://motor.example", init);
+    const field = document.createElement("input");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    document.body.append(field, box);
+    const asked = () => host.posted.map(({ data }) => data as { type: string; name?: string; data?: unknown }).filter((data) => data.name === "overlay.interact");
+
+    box.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect(asked()).toHaveLength(0);
+
+    field.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect(asked().at(-1)?.data).toEqual({ on: true });
+    const { id } = host.posted.at(-1)!.data as { id: string };
+    self.deliver(host, "https://motor.example", { overlay: 1, type: "reply", id, ok: true });
+    await vi.waitFor(() => expect(document.activeElement).toBe(field));
+
+    field.blur();
+    vi.advanceTimersByTime(1);
+    expect(asked().at(-1)?.data).toEqual({ on: false });
+    field.remove();
+    box.remove();
+    panel.close();
+  });
+
   it("troca de tema tira as variáveis do tema anterior", () => {
     const { self, host } = setup();
     self.deliver(host, "https://motor.example", { ...init, theme: { "--a": "1px", "--b": "2px" } });

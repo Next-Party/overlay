@@ -25,6 +25,12 @@ export interface PanelOptions {
   autoHeight?: boolean;
   /** Quanto espera a resposta de um pedido. */
   requestTimeoutMs?: number;
+  /**
+   * No painel sobre o jogo, um clique num campo de texto pede o teclado ao host (`overlay.interact`) e o devolve ao
+   * sair do campo (padrão: sim). A janela do motor não pega o foco sozinha, para o jogo não minimizar: sem isso, o
+   * campo recebe o clique, mas as teclas continuam indo para o jogo.
+   */
+  autoKeyboard?: boolean;
   /** Para os testes: a janela desta página e a de quem hospeda. */
   window?: Window;
   host?: Window;
@@ -215,6 +221,46 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
     });
   }
 
+  /** O painel pediu o teclado por um campo de texto e ainda não devolveu. */
+  let typing = false;
+  const editable = (target: EventTarget | null): target is HTMLElement => {
+    if (!target || typeof (target as HTMLElement).matches !== "function") return false;
+    const element = target as HTMLElement;
+    if (element.isContentEditable) return true;
+    if (element.matches("textarea, select")) return true;
+    return element.matches("input") && !["checkbox", "radio", "button", "submit", "reset", "range", "color", "file", "image"].includes((element as HTMLInputElement).type);
+  };
+  function onPointerDown(event: Event): void {
+    if (options.autoKeyboard === false || info?.role !== "panel" || !editable(event.target)) return;
+    const field = event.target;
+    if (typing) return;
+    typing = true;
+    // A janela só aceita o teclado depois que o host a deixa pegar o foco: o campo ganha o foco de novo em seguida.
+    request("overlay.interact", { on: true }).then(
+      () => field.focus(),
+      () => {
+        typing = false;
+      },
+    );
+  }
+  function onFocusOut(): void {
+    if (!typing) return;
+    // Trocar de um campo para outro também passa por aqui: espera o foco novo antes de devolver o teclado.
+    setTimeout(() => {
+      if (!typing) return;
+      const active = document.activeElement;
+      if (document.hasFocus() && editable(active)) return;
+      typing = false;
+      request("overlay.interact", { on: false }).catch(() => undefined);
+    }, 0);
+  }
+  function onKeyDown(event: KeyboardEvent): void {
+    if (typing && event.key === "Escape") (document.activeElement as HTMLElement | null)?.blur();
+  }
+  document.addEventListener("pointerdown", onPointerDown, true);
+  document.addEventListener("focusout", onFocusOut, true);
+  document.addEventListener("keydown", onKeyDown, true);
+
   // Pela ponte, quem manda é o app: a origem é a dele, conferida do lado de lá.
   const stopBridge = bridge ? bridge.listen((data) => receive(data, "bridge")) : null;
   self.addEventListener("message", onMessage);
@@ -271,6 +317,9 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
     },
     close() {
       self.removeEventListener("message", onMessage);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("focusout", onFocusOut, true);
+      document.removeEventListener("keydown", onKeyDown, true);
       stopBridge?.();
       clearInterval(readyTimer);
       observer?.disconnect();
