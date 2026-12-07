@@ -597,6 +597,9 @@ body {
 
 /* Os controles do editor. */
 .lista-topo {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
   display: flex;
   align-items: center;
   justify-content: space-between;

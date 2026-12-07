@@ -16,7 +16,8 @@ Antes do código, o resultado. Com o seu addon instalado:
    arrastar pela barra, recolher até a barra e travar (travado, o card não anda e o clique vai para o jogo).
 2. **O editor** (pelo atalho ou pelo botão no topo da tela). Com o mouse em cima do card, a borda acende e aparecem
    três botões: travar, opções e tirar da tela. À direita ficam os controles: cada card é um botão de ligar e desligar,
-   tamanho e opacidade de todos e encaixar na grade.
+   tamanho e opacidade de todos e encaixar na grade. Os controles mudam de lugar arrastando pelo título; o duplo clique
+   no título os devolve para a direita.
 3. **O cartão de opções** (a engrenagem do card). À esquerda, as opções que o **seu addon** declarou e as do card
    (mostrar, travar, recolher, opacidade). À direita, a **prévia**: uma cópia do seu painel com dados de exemplo, que
    muda junto com cada opção.

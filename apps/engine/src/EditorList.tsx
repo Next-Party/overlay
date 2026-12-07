@@ -1,3 +1,4 @@
+import type { PointerEvent } from "react";
 import { type InstalledPanel, LAYOUT_LIMITS, type Layout, type PanelLayout, type Shortcuts } from "@overlay/kit";
 import { Range, Switch } from "./controls.tsx";
 import { CloseIcon } from "./icons.tsx";
@@ -6,7 +7,8 @@ import type { Preferences } from "./preferencias.ts";
 /**
  * Os controles do editor, à direita da tela: cada painel é um botão que liga e desliga, os ajustes que valem para todos
  * (opacidade e tamanho), encaixar na grade e o botão sobre o jogo. As opções de um painel ficam na engrenagem que
- * aparece em cima dele. "Concluir" (ou Esc) devolve o jogo.
+ * aparece em cima dele. "Concluir" (ou Esc) devolve o jogo. Arrastar pelo título muda o lugar (fica guardado neste PC);
+ * duplo clique no título volta para a direita.
  */
 export function EditorList({
   panels,
@@ -34,9 +36,45 @@ export function EditorList({
     for (const panel of shown) onChange(panel.key, next);
   };
 
+  function onGrab(event: PointerEvent<HTMLElement>) {
+    if (event.button !== 0 || (event.target as HTMLElement).closest("button")) return;
+    const handle = event.currentTarget;
+    const box = handle.closest("aside")?.getBoundingClientRect();
+    if (!box) return;
+    event.preventDefault();
+    const from = { x: event.clientX, y: event.clientY };
+    handle.setPointerCapture(event.pointerId);
+    handle.onpointermove = (move) => {
+      // O canto de cima à esquerda, preso dentro da tela; guardado como fração do espaço que sobra.
+      const freeX = Math.max(1, window.innerWidth - box.width);
+      const freeY = Math.max(1, window.innerHeight - box.height);
+      const x = Math.min(freeX, Math.max(0, box.left + move.clientX - from.x));
+      const y = Math.min(freeY, Math.max(0, box.top + move.clientY - from.y));
+      onPrefs({ listAt: { x: x / freeX, y: y / freeY } });
+    };
+    const end = () => {
+      handle.onpointermove = null;
+      handle.onpointerup = null;
+      handle.onlostpointercapture = null;
+    };
+    handle.onpointerup = end;
+    handle.onlostpointercapture = end;
+  }
+
+  const at = prefs.listAt;
+  const place = at
+    ? { left: `calc(${at.x} * (100vw - 320px))`, top: `calc(${at.y} * (100vh - var(--lista-altura, 0px)))`, right: "auto", bottom: "auto" }
+    : undefined;
+
   return (
-    <aside className="lista" aria-label="Controles da sobreposição" onPointerDown={(event) => event.stopPropagation()}>
-      <header className="lista-topo">
+    <aside
+      className="lista"
+      aria-label="Controles da sobreposição"
+      style={place}
+      ref={(element) => element?.style.setProperty("--lista-altura", `${element.offsetHeight}px`)}
+      onPointerDown={(event) => event.stopPropagation()}
+    >
+      <header className="lista-topo" title="Arraste para mudar de lugar; duplo clique volta para a direita" onPointerDown={onGrab} onDoubleClick={() => onPrefs({ listAt: null })}>
         <h1>Controles da sobreposição</h1>
         <button type="button" className="icone" aria-label="Concluir" title="Concluir (Esc)" onClick={onDone}>
           <CloseIcon />
