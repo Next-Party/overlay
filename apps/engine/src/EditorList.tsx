@@ -55,7 +55,7 @@ export function EditorList({
               </div>
               {place.visible ? (
                 <div className="duas">
-                  <Range label="Tamanho" value={place.scale} min={LAYOUT_LIMITS.scale[0]} max={LAYOUT_LIMITS.scale[1]} disabled={place.locked} onChange={(scale) => onChange(panel.key, { scale })} />
+                  {/* O tamanho é a alça do canto do painel; a largura e a altura, as bordas dele. */}
                   <Range label="Opacidade" value={place.opacity} min={LAYOUT_LIMITS.opacity[0]} max={LAYOUT_LIMITS.opacity[1]} onChange={(opacity) => onChange(panel.key, { opacity })} />
                 </div>
               ) : null}

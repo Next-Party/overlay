@@ -470,3 +470,28 @@ body {
     transition: none;
   }
 }
+
+/* O botão que abre o editor sobre o jogo (como o atalho de editar), no canto de cima à direita. */
+.abrir-editor {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--overlay-line-strong);
+  border-radius: var(--overlay-radius);
+  background: color-mix(in srgb, var(--overlay-panel-bg) 70%, transparent);
+  color: var(--overlay-text-muted);
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.abrir-editor:hover {
+  opacity: 1;
+  color: var(--overlay-accent);
+}

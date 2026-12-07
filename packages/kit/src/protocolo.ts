@@ -84,7 +84,9 @@ export type EngineToHost =
   | { type: "request"; panel: string; addon: string; permissions: Permission[]; id: string; name: string; data?: unknown }
   | { type: "leave" }
   // O mouse entrou num painel (ou saiu de todos): o host deixa a janela receber o mouse só aí.
-  | { type: "pointer"; over: boolean };
+  | { type: "pointer"; over: boolean }
+  // A pessoa clicou no botão do editor sobre o jogo: o host abre o editor (como o atalho de editar).
+  | { type: "edit" };
 
 export type Envelope<T> = T & { overlay: typeof PROTOCOL_VERSION };
 
@@ -143,6 +145,7 @@ const ENGINE_TO_HOST: Record<EngineToHost["type"], Shape> = {
   request: { panel: isString, addon: isString, permissions: Array.isArray, id: isString, name: isString, data: anything },
   leave: {},
   pointer: { over: isBoolean },
+  edit: {},
 };
 
 function parse<T extends { type: string }>(shapes: Record<string, Shape>, data: unknown): T | null {

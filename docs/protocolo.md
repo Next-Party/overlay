@@ -121,6 +121,7 @@ O host confere a permissão com o manifesto que **ele** instalou para aquele add
 | `request` | `panel`, `addon`, `permissions`, `id`, `name`, `data?` | O pedido de um painel. O host confere com as permissões que **ele** instalou, nunca com as que a mensagem diz. |
 | `leave` | — | A pessoa saiu do editor pelo motor (Esc ou "Concluir"): o host devolve o foco ao jogo. |
 | `pointer` | `over` | Fora do editor, o mouse entrou num painel (`true`) ou saiu de todos (`false`). O host deixa a janela receber o mouse só sobre os painéis, sem tirar o foco do jogo: dá para passar o mouse e clicar neles, e o resto do clique vai ao jogo. |
+| `edit` | — | A pessoa clicou no botão do editor sobre o jogo: o host abre o editor, como faz o atalho de editar. |
 
 O lado do host já vem pronto em `@overlay/kit/host`:
 

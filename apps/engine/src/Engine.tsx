@@ -13,6 +13,7 @@ import {
 } from "@overlay/kit";
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EditorList } from "./EditorList.tsx";
+import { GearIcon } from "./icons.tsx";
 import type { HostLink } from "./host-link.ts";
 import { PanelFrame } from "./PanelFrame.tsx";
 import { PanelRouter } from "./panel-router.ts";
@@ -20,6 +21,9 @@ import { SettingsDock } from "./SettingsCard.tsx";
 import { type Height, PREVIEW } from "./tipos.ts";
 
 const READY_EVERY_MS = 500;
+
+/** A chave do botão do editor na conta do mouse sobre os painéis. */
+const EDIT_BUTTON = "#editar";
 
 /**
  * O motor: a página transparente sobre o jogo. Põe cada painel instalado num iframe isolado, no lugar guardado, e,
@@ -218,10 +222,12 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
 
   const shown = mode.hidden && !editing ? panels.filter((panel) => raised.has(panel.key)) : panels;
   // Painel que sumiu com o mouse em cima não avisa a saída: some da conta aqui.
-  const visibleKeys = panels
-    .filter((panel) => shown.includes(panel) && layout[panel.key]?.visible !== false && heights[panel.key]?.empty !== true)
-    .map((panel) => panel.key)
-    .join("|");
+  // O botão que abre o editor sobre o jogo: fora do editor, com a sobreposição à mostra e algum painel instalado.
+  const editButton = configured && !editing && !mode.hidden && panels.length > 0;
+  const visibleKeys = [
+    ...panels.filter((panel) => shown.includes(panel) && layout[panel.key]?.visible !== false && heights[panel.key]?.empty !== true).map((panel) => panel.key),
+    ...(editButton ? [EDIT_BUTTON] : []),
+  ].join("|");
   useEffect(() => {
     const keys = new Set(visibleKeys.split("|"));
     let changed = false;
@@ -238,6 +244,23 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
   return (
     <div className="motor" data-editando={editing}>
       {editing ? <div className="grade" /> : null}
+      {editButton ? (
+        <button
+          type="button"
+          className="abrir-editor"
+          aria-label="Editar a sobreposição"
+          title="Editar a sobreposição"
+          onPointerEnter={() => hover(EDIT_BUTTON, true)}
+          onPointerMove={() => hover(EDIT_BUTTON, true)}
+          onPointerLeave={() => hover(EDIT_BUTTON, false)}
+          onClick={() => {
+            hover(EDIT_BUTTON, false);
+            host.send({ type: "edit" });
+          }}
+        >
+          <GearIcon />
+        </button>
+      ) : null}
       {panels.map((panel) => {
         const place = layout[panel.key];
         if (!place) return null;

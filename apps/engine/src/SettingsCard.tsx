@@ -70,7 +70,7 @@ export function SettingsDock({
             <span>Travar</span>
             <Switch label="Travar" checked={layout.locked} onChange={(locked) => onChange({ locked })} />
           </div>
-          <Range label="Tamanho" value={layout.scale} min={LAYOUT_LIMITS.scale[0]} max={LAYOUT_LIMITS.scale[1]} disabled={layout.locked} onChange={(scale) => onChange({ scale })} />
+          <p className="dica">Tamanho, largura e altura: puxe o canto e as bordas do painel.</p>
           <Range label="Opacidade" value={layout.opacity} min={LAYOUT_LIMITS.opacity[0]} max={LAYOUT_LIMITS.opacity[1]} onChange={(opacity) => onChange({ opacity })} />
         </div>
         <div className="previa-area">
