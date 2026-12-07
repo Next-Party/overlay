@@ -24,6 +24,8 @@ describe("mensagens", () => {
     expect(parsePanelToEngine({ overlay: 1, type: "configure", panels: [], theme: {}, layout: null })).toBeNull();
     expect(parseHostToEngine({ overlay: 1, type: "configure", panels: [], theme: {}, layout: null })).not.toBeNull();
     expect(parseEngineToHost({ overlay: 1, type: "leave" })).not.toBeNull();
+    expect(parseEngineToHost({ overlay: 1, type: "pointer", over: true })).not.toBeNull();
+    expect(parseEngineToHost({ overlay: 1, type: "pointer", over: "sim" })).toBeNull();
     expect(parseEngineToHost("texto")).toBeNull();
     expect(parseEngineToHost({ overlay: 1, type: "toString" })).toBeNull();
   });
