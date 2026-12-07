@@ -4,8 +4,9 @@ Um overlay genérico para jogos, para qualquer programa usar. Não sabe de nenhu
 pelo tema.
 
 - **Motor** ([`apps/engine`](apps/engine)): a página transparente que fica sobre o jogo. Põe cada painel de addon num
-  iframe isolado e tem o editor: arrastar, mudar o tamanho (60–200%) e a opacidade (10–100%), travar, esconder,
-  setas para ajustar e Esc para sair. O lugar é guardado em frações da tela, então vale em qualquer resolução.
+  iframe isolado. Sobre o jogo, cada card arrasta pela barra de título, recolhe e trava (travado, o clique vai ao
+  jogo). No editor: barra de ferramentas em cada card, opções do addon com prévia, tamanho (60–200%) e opacidade
+  (10–100%), encaixar na grade, setas para ajustar e Esc para sair. O lugar é guardado em frações da tela, então vale em qualquer resolução.
 - **Temas** ([`temas/`](temas)): o visual do overlay como módulo, só com variáveis de CSS. O motor não tem cor
   própria. Tema novo entra por PR.
 - **Kit de addons** ([`packages/kit`](packages/kit)): o formato do manifesto, o SDK de dentro do addon e o SDK de quem
@@ -21,6 +22,8 @@ ampliar a tela do jogo, ou automatizar qualquer ação dentro dele. As permissõ
 
 ## Documentos
 
+- [docs/guia-do-painel.md](docs/guia-do-painel.md): **comece aqui** para pôr o seu addon sobre o jogo: o que entregar,
+  o que acontece quando falta cada parte e como testar.
 - [docs/manifesto.md](docs/manifesto.md): o manifesto de um addon, as três páginas e as permissões.
 - [docs/protocolo.md](docs/protocolo.md): as mensagens entre addon, motor e host, e as regras de origem.
 

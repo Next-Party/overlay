@@ -1,5 +1,8 @@
 # O manifesto de um addon
 
+> Primeira vez? O [guia do painel](guia-do-painel.md) mostra, passo a passo, o que o addon precisa para aparecer sobre
+> o jogo e o que acontece quando falta cada parte.
+
 Todo addon entrega um `manifesto.json`. Ele diz quem o addon é, onde estão as páginas dele e o que ele pede a quem
 o hospeda. O formato está em [`packages/kit/manifesto.schema.json`](../packages/kit/manifesto.schema.json) (JSON
 Schema) e a regra completa em `validateManifest` ([`packages/kit/src/manifesto.ts`](../packages/kit/src/manifesto.ts)).
