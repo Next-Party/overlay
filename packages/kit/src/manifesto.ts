@@ -1,5 +1,6 @@
 import { type AddonShortcut, validateShortcuts } from "./atalhos.ts";
 import { type PanelSetting, validateSettings } from "./opcoes.ts";
+import { type AddonFolder, validateFolders } from "./pastas.ts";
 import { isPermission, type Permission } from "./permissoes.ts";
 
 /** Um painel que o addon põe sobre o jogo. */
@@ -52,13 +53,15 @@ export interface Manifest {
   access?: string[];
   /** O ícone do addon (quadrado, png/svg/webp), na origem do addon. */
   icon?: string;
+  /** As pastas do PC que o addon lê ou onde grava os arquivos dele (veja pastas.ts). */
+  folders?: AddonFolder[];
 }
 
 export type Validation<T> = { ok: true; value: T } | { ok: false; errors: string[] };
 
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
-const MANIFEST_KEYS = ["id", "name", "game", "description", "version", "interface", "panels", "background", "permissions", "theme", "shares", "listens", "shortcuts", "access", "icon"];
+const MANIFEST_KEYS = ["id", "name", "game", "description", "version", "interface", "panels", "background", "permissions", "theme", "shares", "listens", "shortcuts", "access", "icon", "folders"];
 /** Chave de partilha: minúsculas e números, em partes separadas por ponto ou hífen ("eve.intel-systems"). */
 const SHARE_KEY = /^[a-z0-9]+([.-][a-z0-9]+)*$/;
 
@@ -159,6 +162,7 @@ export function validateManifest(value: unknown): Validation<Manifest> {
   if (value.background !== undefined && !isAddonUrl(value.background)) errors.push("background: https, http local ou caminho relativo");
   if (value.theme !== undefined && !isKebab(value.theme)) errors.push("theme: o id de um tema, em kebab-case");
   if (value.icon !== undefined && !isAddonUrl(value.icon)) errors.push("icon: https, http local ou caminho relativo");
+  if (value.folders !== undefined) validateFolders(value.folders, value.permissions, errors);
   if (value.access !== undefined) {
     if (!Array.isArray(value.access)) errors.push("access: uma lista de frases");
     else {

@@ -1,4 +1,5 @@
 import { isKebab, type Validation } from "./manifesto.ts";
+import { validateGameFolders } from "./pastas.ts";
 
 /**
  * O `jogo.json` na raiz do site de addons de um jogo: o jogo se descreve, e quem hospeda (site e app) não precisa de
@@ -18,6 +19,8 @@ export interface GameInfo {
   code?: string;
   /** O aviso legal do jogo, para o rodapé. */
   notice?: string;
+  /** Onde a pasta do jogo costuma ficar (`%PROGRAMFILES(X86)%/World of Warcraft/_retail_`): o `{game}` das pastas dos addons. */
+  folders?: string[];
 }
 
 export interface GameWindowRule {
@@ -30,7 +33,7 @@ export const MAX_GAME_ADDONS = 64;
 /** Expressão longa demais vira risco de travar quem confere cada janela. */
 export const MAX_GAME_PATTERN = 200;
 
-const GAME_KEYS = ["module", "game", "name", "windows", "addons", "code", "notice"];
+const GAME_KEYS = ["module", "game", "name", "windows", "addons", "code", "notice", "folders"];
 const RULE_KEYS = ["exe", "title"];
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -89,6 +92,7 @@ export function validateGame(value: unknown): Validation<GameInfo> {
     }
     if (!ok) errors.push('code: endereço https com "{id}"');
   }
+  if (value.folders !== undefined) validateGameFolders(value.folders, errors);
   if (value.notice !== undefined && (typeof value.notice !== "string" || !value.notice.trim() || value.notice.length > 300)) errors.push("notice: texto de 1 a 300 letras");
 
   return errors.length > 0 ? { ok: false, errors } : { ok: true, value: value as unknown as GameInfo };

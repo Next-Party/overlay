@@ -32,6 +32,7 @@ de addons**: nenhum dos dois pede versão nova de quem hospeda.
 | `addons` | sim | Os ids dos addons, na ordem em que aparecem (até 64). Cada um tem `{id}/manifest.json` ao lado do `jogo.json`. |
 | `code` | não | Onde ver o código de cada addon: endereço https com `{id}`, que vira o id do addon. |
 | `notice` | não | O aviso legal do jogo, para o rodapé (até 300). |
+| `folders` | não | Onde a pasta do jogo costuma ficar (até 8): caminhos que começam por `%PROGRAMFILES%`, `%PROGRAMFILES(X86)%`, `%LOCALAPPDATA%`, `%APPDATA%`, `%USERPROFILE%` ou `%DOCUMENTS%`, sem `*` nem `..`. São o `{game}` das pastas dos addons, junto da pasta do executável do jogo aberto e das que a pessoa escolher. |
 
 Campo desconhecido é erro. A regra está em `validateGame` ([`packages/kit/src/jogo.ts`](../packages/kit/src/jogo.ts)).
 

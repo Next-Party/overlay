@@ -43,6 +43,7 @@ Schema) e a regra completa em `validateManifest` ([`packages/kit/src/manifesto.t
 | `shortcuts` | não | Os atalhos de teclado do addon (veja abaixo). Pede a permissão `shortcuts`. |
 | `access` | não | O que o addon lê e manda, em frases curtas (até 8, de até 160 letras), para quem instala ler antes. Completa a lista de permissões: "Consulta o câmbio no site oficial.", "Nada sai do seu PC." |
 | `icon` | não | O ícone do addon (quadrado, png, svg ou webp), na origem do addon. |
+| `folders` | não | As pastas do PC que o addon lê ou onde grava os arquivos dele (veja abaixo). |
 
 Cada painel:
 
@@ -165,11 +166,37 @@ A lista é fechada. O host nega o que não estiver no manifesto, e quem instala 
 | `clipboard.onShortcut` | A área de transferência, só no momento em que a pessoa aperta o atalho do addon. Nunca sozinho. |
 | `game.windows` | A lista das janelas do jogo e as miniaturas delas; traz para a frente a que a pessoa escolher. |
 | `shortcuts` | Os atalhos de teclado do addon: o host lê a tecla e avisa o addon. Nunca manda tecla a outro programa. |
+| `game.files` | Os arquivos que o jogo grava no PC, só nas pastas `read` de `folders` e só os nomes que casam. É leitura de arquivo. |
+| `game.addonFiles` | Grava os arquivos do próprio addon nas pastas `write` de `folders` (como um addon do jogo em `Interface/AddOns`). Não grava fora delas nem mexe nos arquivos do jogo. |
 | `overlay` | Os painéis na janela transparente por cima do jogo. Obrigatória para quem tem `panels`. |
 
 **Nenhuma delas toca no cliente do jogo.** Nenhum addon lê a memória do jogo, injeta código nele, manda tecla ou
 clique a ele, recorta ou amplia a tela dele, ou automatiza qualquer ação dentro dele. O que se lê são arquivos que o
 jogo grava para o jogador, o que a pessoa copia e APIs públicas.
+
+## Pastas do jogo (`folders`)
+
+Um addon pode ler os arquivos que o jogo grava no PC (o SavedVariables do WoW, um log) e instalar os arquivos dele na
+pasta do jogo (um addon do próprio jogo em `Interface/AddOns`). Cada pasta é declarada aqui, e quem instala vê a lista:
+
+```json
+"permissions": ["game.files", "game.addonFiles"],
+"folders": [
+  { "id": "saved", "path": "{game}/WTF/Account/*/SavedVariables", "match": "^NextParty\\.lua$", "access": "read" },
+  { "id": "addon", "path": "{game}/Interface/AddOns/NextParty", "match": "^NextParty\\.(toc|lua)$", "access": "write" }
+]
+```
+
+| Campo | O que é |
+| --- | --- |
+| `id` | Único no addon, em kebab-case. É o que a página pede (`game.files.read { folder: "saved" }`). |
+| `path` | Começa por `{game}` (uma pasta do jogo, veja [jogo.md](jogo.md)), `%DOCUMENTS%`, `%LOCALAPPDATA%`, `%APPDATA%` ou `%USERPROFILE%`. `*` vale um nível de pasta qualquer; `..` só aqui, declarado. |
+| `match` | Expressão regular sobre o nome do arquivo: só o que casa é listado, lido ou gravado. |
+| `access` | `read` (pede a permissão `game.files`) ou `write` (pede `game.addonFiles`; grava só dentro desta pasta). |
+
+No máximo 8. O host confere tudo com o manifesto que ele mesmo leu: pasta declarada, nome que casa, caminho final
+dentro da pasta, tamanho (até 4 MB por leitura, 1 MB por arquivo gravado). Os pedidos estão em
+[protocolo.md](protocolo.md).
 
 ## O jogo (`jogo.json`)
 

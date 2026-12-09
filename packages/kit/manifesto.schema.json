@@ -64,6 +64,8 @@
           "clipboard.onShortcut",
           "game.windows",
           "shortcuts",
+          "game.files",
+          "game.addonFiles",
           "overlay"
         ]
       }
@@ -333,6 +335,22 @@
     },
     "icon": {
       "$ref": "#/$defs/url"
+    },
+    "folders": {
+      "type": "array",
+      "maxItems": 8,
+      "description": "As pastas do PC que o addon lê (access read, permissão game.files) ou onde grava os arquivos dele (access write, permissão game.addonFiles). A regra completa está em validateFolders (packages/kit/src/pastas.ts).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "path", "match", "access"],
+        "properties": {
+          "id": { "type": "string", "maxLength": 40, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "path": { "type": "string", "maxLength": 260, "description": "Começa por {game}, %DOCUMENTS%, %LOCALAPPDATA%, %APPDATA% ou %USERPROFILE%; * vale um nível de pasta." },
+          "match": { "type": "string", "maxLength": 200, "description": "Expressão regular sobre o nome do arquivo." },
+          "access": { "enum": ["read", "write"] }
+        }
+      }
     }
   },
   "$defs": {

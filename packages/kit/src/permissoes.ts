@@ -14,6 +14,10 @@ export const PERMISSIONS = {
     "Lista as janelas do jogo, mostra miniaturas delas e traz para a frente a que a pessoa escolher. Não manda tecla nem clique ao jogo.",
   shortcuts:
     "Recebe os atalhos de teclado que o addon registrou: o host lê a tecla e avisa o addon. Nunca manda tecla a outro programa.",
+  "game.files":
+    "Lê os arquivos que o próprio jogo grava no PC, só nas pastas que o manifesto declara e só os nomes que ele diz. É leitura de arquivo: o jogo não é aberto nem tocado.",
+  "game.addonFiles":
+    "Grava os arquivos do próprio addon dentro da pasta do jogo que o manifesto declara (como um addon do jogo em Interface/AddOns). Não grava fora dela nem mexe nos arquivos do jogo.",
   overlay:
     "Põe os painéis do addon na janela transparente por cima do jogo. A janela é do host: não recorta, não amplia e não lê a tela do jogo.",
 } as const;

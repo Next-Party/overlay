@@ -28,6 +28,13 @@ export const HOST_REQUESTS: Readonly<Record<string, Permission | null>> = {
   "game.windows.open": "game.windows",
   "game.windows.close": "game.windows",
   "game.windows.list": "game.windows",
+  // As pastas que o manifesto declara (`folders`): ler pede game.files; gravar e apagar, game.addonFiles. O app confere
+  // também a pasta pedida com o `access` dela.
+  "game.files.roots": "game.files",
+  "game.files.list": "game.files",
+  "game.files.read": "game.files",
+  "game.files.write": "game.addonFiles",
+  "game.files.remove": "game.addonFiles",
   "overlay.interact": "overlay",
   // As partilhas: o kit confere com shares e listens do manifesto, não com uma permissão.
   "shared.publish": null,

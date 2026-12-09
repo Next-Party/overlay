@@ -67,6 +67,18 @@ describe("validateManifest", () => {
     expect(errorsOf({ ...good, icon: "javascript:alert(1)" })).toContain("icon: https, http local ou caminho relativo");
   });
 
+  it("pastas: leitura pede game.files, escrita pede game.addonFiles; caminho começa por uma raiz conhecida", () => {
+    const folders = [
+      { id: "saved", path: "{game}/WTF/Account/*/SavedVariables", match: "^NextParty\\.lua$", access: "read" },
+      { id: "addon", path: "{game}/Interface/AddOns/NextParty", match: "^NextParty\\.(toc|lua)$", access: "write" },
+    ];
+    expect(validateManifest({ ...good, permissions: [...good.permissions, "game.files", "game.addonFiles"], folders }).ok).toBe(true);
+    const errors = errorsOf({ ...good, folders });
+    expect(errors).toContain('folders[0].access: pasta de leitura pede a permissão "game.files"');
+    expect(errors).toContain('folders[1].access: pasta de escrita pede a permissão "game.addonFiles"');
+    expect(errorsOf({ ...good, permissions: [...good.permissions, "game.files"], folders: [{ ...folders[0], path: "C:/Windows" }] })[0]).toMatch(/^folders\[0\]\.path/);
+  });
+
   it("recusa endereço que rodaria fora da origem do addon", () => {
     for (const url of ["javascript:alert(1)", "data:text/html,oi", "//outro.example/x", "http://example.com/x", "https://user:senha@example.com/", "a\\b", "file:///c:/x"]) {
       expect(isAddonUrl(url), url).toBe(false);
@@ -83,8 +95,8 @@ describe("manifesto.schema.json", () => {
   };
 
   it("diz o mesmo que o validador: campos, permissões e campos do painel", () => {
-    // `shortcuts`, `access` e `icon` são opcionais: o manifesto do exemplo não tem.
-    expect(Object.keys(schema.properties).sort()).toEqual([...new Set([...Object.keys(good), "shortcuts", "access", "icon"])].sort());
+    // `shortcuts`, `access`, `icon` e `folders` são opcionais: o manifesto do exemplo não tem.
+    expect(Object.keys(schema.properties).sort()).toEqual([...new Set([...Object.keys(good), "shortcuts", "access", "icon", "folders"])].sort());
     expect(schema.required.sort()).toEqual(["description", "game", "id", "interface", "name", "panels", "permissions", "version"]);
     expect(schema.properties.permissions!.items!.enum).toEqual(PERMISSION_NAMES);
     // `settings` é opcional: o painel do exemplo não tem.
