@@ -1,0 +1,47 @@
+/*
+  Os painéis do Path of Exile 2: pedra escura quente, linha de bronze e o dourado dos títulos. A fonte do jogo é da
+  GGG; a Cinzel é a livre mais próxima dos títulos (o tema não baixa fonte: vale a instalada, senão a de reserva).
+*/
+:root {
+  --overlay-font: "Segoe UI", system-ui, sans-serif;
+  --overlay-letter-spacing: 0.01em;
+  --overlay-text: #d9d0c1;
+  --overlay-text-strong: #f4ead6;
+  --overlay-text-muted: #9c9182;
+  --overlay-panel-bg: #0b0907;
+  --overlay-surface: #13100c;
+  --overlay-surface-raised: #1f1a14;
+  --overlay-line: rgb(200 160 100 / 0.16);
+  --overlay-line-strong: rgb(200 160 100 / 0.32);
+  --overlay-radius: 2px;
+  --overlay-glass-blur: 8px;
+  --overlay-glass-saturate: 1.1;
+  --overlay-shadow: 0 2px 14px rgb(0 0 0 / 0.55);
+  --overlay-title-bg: rgb(200 160 100 / 0.06);
+  --overlay-title-text: #c8a46a;
+  --overlay-accent: #d6a85a;
+  --overlay-accent-strong: #8a6326;
+  --overlay-on-accent: #1a1106;
+  --overlay-notch-width: 22px;
+  --overlay-notch-color: #d6a85a;
+  --overlay-edit-outline: #8a6326;
+  --overlay-edit-backdrop: rgb(0 0 0 / 0.5);
+  --overlay-edit-grid: rgb(255 255 255 / 0.07);
+  --overlay-preview-bg: #17130e;
+  --overlay-success: #6fcf6f;
+  --overlay-warning: #e8b84a;
+  --overlay-danger: #e2584b;
+
+  --overlay-row-alt: rgb(255 255 255 / 0.03);
+
+  /* Os títulos, na fonte de serifa dos menus do jogo. */
+  --poe2-title-font: "Cinzel", "Palatino Linotype", Georgia, serif;
+
+  /* As cores de raridade, como o jogo pinta o nome do item. */
+  --poe2-rarity-normal: #c8c8c8;
+  --poe2-rarity-magic: #8888ff;
+  --poe2-rarity-rare: #ffff77;
+  --poe2-rarity-unique: #af6025;
+  --poe2-rarity-currency: #aa9e82;
+  --poe2-rarity-gem: #1ba29b;
+}

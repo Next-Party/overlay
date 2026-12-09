@@ -2,6 +2,7 @@ import { panelMessageOrigin, panelSandbox, parseThemeCss, type ThemeVariables, v
 import { connectPage, createHost, installedPanels, type PageLink, windowTransport } from "@overlay/kit/host";
 import eveCss from "../../../../temas/eve/tema.css?raw";
 import padraoCss from "../../../../temas/padrao/tema.css?raw";
+import poe2Css from "../../../../temas/poe2/tema.css?raw";
 import "../../../../temas/padrao/tema.css";
 import manifestJson from "../../demo/manifesto.json";
 import "./harness.css";
@@ -23,7 +24,7 @@ if (!checked.ok) throw new Error(`manifesto de exemplo inválido: ${checked.erro
 const manifest = checked.value;
 
 const themes: Record<string, ThemeVariables> = {};
-for (const [id, css] of Object.entries({ padrao: padraoCss, eve: eveCss })) {
+for (const [id, css] of Object.entries({ padrao: padraoCss, eve: eveCss, poe2: poe2Css })) {
   const parsed = parseThemeCss(css);
   if (parsed.ok) themes[id] = parsed.value;
 }
