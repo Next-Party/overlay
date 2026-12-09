@@ -100,7 +100,7 @@ servidor) chegam como `data` com `from: "host"` e um campo `kind`.
 | `game.windows.list` | — | `game.windows` | As janelas do jogo abertas agora: `[{ name, front }]` (o personagem do título e se é a da frente). Só lê; nada da memória do jogo. |
 | `game.files.roots` | `{ choose? }` | `game.files` | As pastas do jogo neste PC (`{game}` das pastas do manifesto): `[{ id, path, label }]`. Com `choose`, a pessoa escolhe mais uma. |
 | `game.files.list` | `{ folder, root }` | `game.files` | Os arquivos da pasta declarada que casam com `match`: `[{ name, size, modified }]`. Com `*` no caminho, o nome traz a subpasta. |
-| `game.files.read` | `{ folder, root, name, from? }` | `game.files` | O texto do arquivo (UTF-8), ou só o que cresceu desde `from`: `{ text, size }`. Só pastas `read`. |
+| `game.files.read` | `{ folder, root, name, from? }` | `game.files` | O texto do arquivo (UTF-8), ou só o que cresceu desde `from`: `{ text, size }`. Vale também na pasta de escrita (o addon confere o que instalou). |
 | `game.files.write` | `{ folder, root, name, text }` | `game.addonFiles` | Grava um arquivo do addon na pasta declarada com `access: "write"` (cria a pasta). |
 | `game.files.remove` | `{ folder, root, name }` | `game.addonFiles` | Apaga um arquivo da pasta de escrita (desinstalar). |
 | `overlay.interact` | `{ on }` | `overlay` | Só de painel. Com `on: true`, a sobreposição pega o mouse e o teclado (sem abrir o editor) e aparece se estava escondida; `on: false` devolve ao jogo. Para painel que a pessoa abre para usar, como uma busca. |
