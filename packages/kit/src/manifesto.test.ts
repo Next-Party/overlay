@@ -60,6 +60,13 @@ describe("validateManifest", () => {
     expect(errorsOf(null)).toEqual(["o manifesto precisa ser um objeto"]);
   });
 
+  it("aceita o preview (access) e o ícone; recusa frase vazia, frases demais e ícone fora da origem", () => {
+    expect(validateManifest({ ...good, access: ["Consulta o câmbio no site oficial."], icon: "icone.svg" }).ok).toBe(true);
+    expect(errorsOf({ ...good, access: [""] })).toContain("access[0]: texto de 1 a 160 letras");
+    expect(errorsOf({ ...good, access: Array.from({ length: 9 }, () => "x") })).toContain("access: no máximo 8");
+    expect(errorsOf({ ...good, icon: "javascript:alert(1)" })).toContain("icon: https, http local ou caminho relativo");
+  });
+
   it("recusa endereço que rodaria fora da origem do addon", () => {
     for (const url of ["javascript:alert(1)", "data:text/html,oi", "//outro.example/x", "http://example.com/x", "https://user:senha@example.com/", "a\\b", "file:///c:/x"]) {
       expect(isAddonUrl(url), url).toBe(false);
@@ -76,8 +83,8 @@ describe("manifesto.schema.json", () => {
   };
 
   it("diz o mesmo que o validador: campos, permissões e campos do painel", () => {
-    // `shortcuts` é opcional: o manifesto do exemplo não tem.
-    expect(Object.keys(schema.properties).sort()).toEqual([...new Set([...Object.keys(good), "shortcuts"])].sort());
+    // `shortcuts`, `access` e `icon` são opcionais: o manifesto do exemplo não tem.
+    expect(Object.keys(schema.properties).sort()).toEqual([...new Set([...Object.keys(good), "shortcuts", "access", "icon"])].sort());
     expect(schema.required.sort()).toEqual(["description", "game", "id", "interface", "name", "panels", "permissions", "version"]);
     expect(schema.properties.permissions!.items!.enum).toEqual(PERMISSION_NAMES);
     // `settings` é opcional: o painel do exemplo não tem.

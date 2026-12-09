@@ -8,3 +8,4 @@ export * from "./opcoes.ts";
 export * from "./atalhos.ts";
 export * from "./protocolo.ts";
 export * from "./registro.ts";
+export * from "./jogo.ts";

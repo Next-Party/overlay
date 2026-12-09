@@ -41,6 +41,8 @@ Schema) e a regra completa em `validateManifest` ([`packages/kit/src/manifesto.t
 | `shares` | não | As chaves que o addon publica para os outros addons do mesmo jogo (veja abaixo). |
 | `listens` | não | As chaves de outros addons do mesmo jogo que o addon quer receber. |
 | `shortcuts` | não | Os atalhos de teclado do addon (veja abaixo). Pede a permissão `shortcuts`. |
+| `access` | não | O que o addon lê e manda, em frases curtas (até 8, de até 160 letras), para quem instala ler antes. Completa a lista de permissões: "Consulta o câmbio no site oficial.", "Nada sai do seu PC." |
+| `icon` | não | O ícone do addon (quadrado, png, svg ou webp), na origem do addon. |
 
 Cada painel:
 
@@ -168,6 +170,12 @@ A lista é fechada. O host nega o que não estiver no manifesto, e quem instala 
 **Nenhuma delas toca no cliente do jogo.** Nenhum addon lê a memória do jogo, injeta código nele, manda tecla ou
 clique a ele, recorta ou amplia a tela dele, ou automatiza qualquer ação dentro dele. O que se lê são arquivos que o
 jogo grava para o jogador, o que a pessoa copia e APIs públicas.
+
+## O jogo (`jogo.json`)
+
+O site que publica os addons de um jogo descreve o jogo num `jogo.json` ao lado das pastas dos addons. É por ele que
+quem hospeda acha a janela do jogo e lista os addons, sem versão nova para um jogo ou addon novo. Formato em
+[jogo.md](jogo.md).
 
 ## Conferir um manifesto
 

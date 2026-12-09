@@ -320,6 +320,19 @@
           }
         }
       }
+    },
+    "access": {
+      "type": "array",
+      "maxItems": 8,
+      "description": "O que o addon lê e manda, em frases curtas, para o preview antes de instalar.",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      }
+    },
+    "icon": {
+      "$ref": "#/$defs/url"
     }
   },
   "$defs": {

@@ -45,13 +45,20 @@ export interface Manifest {
   listens?: string[];
   /** Os atalhos de teclado do addon (veja atalhos.ts): o host mostra, guarda a tecla escolhida e avisa a cada aperto. */
   shortcuts?: AddonShortcut[];
+  /**
+   * O que o addon lê e manda, em frases curtas, para quem instala ler antes (o preview). Completa a lista de
+   * permissões: "consulta o câmbio no site oficial", "nada sai do seu PC".
+   */
+  access?: string[];
+  /** O ícone do addon (quadrado, png/svg/webp), na origem do addon. */
+  icon?: string;
 }
 
 export type Validation<T> = { ok: true; value: T } | { ok: false; errors: string[] };
 
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
-const MANIFEST_KEYS = ["id", "name", "game", "description", "version", "interface", "panels", "background", "permissions", "theme", "shares", "listens", "shortcuts"];
+const MANIFEST_KEYS = ["id", "name", "game", "description", "version", "interface", "panels", "background", "permissions", "theme", "shares", "listens", "shortcuts", "access", "icon"];
 /** Chave de partilha: minúsculas e números, em partes separadas por ponto ou hífen ("eve.intel-systems"). */
 const SHARE_KEY = /^[a-z0-9]+([.-][a-z0-9]+)*$/;
 
@@ -61,6 +68,9 @@ const PANEL_KEYS = ["id", "name", "url", "width", "position", "settings"];
 
 /** Nomes das outras páginas do addon nas mensagens (`to`): nenhum painel pode usar. */
 export const RESERVED_PANEL_IDS = ["background", "interface"];
+
+/** Frases demais no preview ninguém lê. */
+export const MAX_ACCESS_LINES = 8;
 
 /** Painéis demais num addon só viram uma tela cheia de iframes. */
 export const MAX_PANELS = 16;
@@ -148,6 +158,16 @@ export function validateManifest(value: unknown): Validation<Manifest> {
   if (!isAddonUrl(value.interface)) errors.push("interface: https, http local ou caminho relativo");
   if (value.background !== undefined && !isAddonUrl(value.background)) errors.push("background: https, http local ou caminho relativo");
   if (value.theme !== undefined && !isKebab(value.theme)) errors.push("theme: o id de um tema, em kebab-case");
+  if (value.icon !== undefined && !isAddonUrl(value.icon)) errors.push("icon: https, http local ou caminho relativo");
+  if (value.access !== undefined) {
+    if (!Array.isArray(value.access)) errors.push("access: uma lista de frases");
+    else {
+      if (value.access.length > MAX_ACCESS_LINES) errors.push(`access: no máximo ${MAX_ACCESS_LINES}`);
+      value.access.forEach((line, index) => {
+        if (!text(line, 160)) errors.push(`access[${index}]: texto de 1 a 160 letras`);
+      });
+    }
+  }
 
   for (const field of ["shares", "listens"] as const) {
     const keys = value[field];
