@@ -26,6 +26,8 @@ describe("mensagens", () => {
     expect(parseEngineToHost({ overlay: 1, type: "leave" })).not.toBeNull();
     expect(parseEngineToHost({ overlay: 1, type: "pointer", over: true })).not.toBeNull();
     expect(parseEngineToHost({ overlay: 1, type: "pointer", over: "sim" })).toBeNull();
+    expect(parseEngineToHost({ overlay: 1, type: "zoom", step: -1 })).not.toBeNull();
+    expect(parseEngineToHost({ overlay: 1, type: "zoom", step: 5 })).toBeNull();
     expect(parseEngineToHost("texto")).toBeNull();
     expect(parseEngineToHost({ overlay: 1, type: "toString" })).toBeNull();
   });

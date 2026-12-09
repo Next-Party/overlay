@@ -80,6 +80,8 @@ export interface HostOptions {
   onLeave?: () => void;
   /** A pessoa clicou no botão do editor sobre o jogo: abrir o editor (como o atalho de editar). */
   onEdit?: () => void;
+  /** Ctrl+roda no editor do motor dentro de um iframe: 1 aproxima, -1 afasta. */
+  onZoom?: (step: number) => void;
 }
 
 export interface Host {
@@ -316,6 +318,9 @@ export function createHost(options: HostOptions): Host {
         return;
       case "edit":
         options.onEdit?.();
+        return;
+      case "zoom":
+        options.onZoom?.(message.step);
         return;
       case "data": {
         const panel = panels.find((item) => item.key === message.panel);

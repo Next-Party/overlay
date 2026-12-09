@@ -230,6 +230,19 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
     return () => window.removeEventListener("keydown", onKey);
   }, [editing, selected, leave]);
 
+  // No editor dentro de um iframe (a configuração do site, reduzida), Ctrl+roda vai para quem mostra: a roda não sai
+  // do iframe, e sem isto o navegador aproximaria a página inteira.
+  useEffect(() => {
+    if (!editing || window.parent === window) return;
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey || event.deltaY === 0) return;
+      event.preventDefault();
+      host.send({ type: "zoom", step: event.deltaY < 0 ? 1 : -1 });
+    };
+    window.addEventListener("wheel", onWheel, { passive: false });
+    return () => window.removeEventListener("wheel", onWheel);
+  }, [editing, host]);
+
   function onArrow(event: KeyboardEvent, key: string) {
     const panel = layout[key];
     const step = panel ? nudge(panel, event.key) : null;
