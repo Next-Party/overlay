@@ -69,7 +69,8 @@ export type EngineToPanel =
 // Do painel para o motor.
 export type PanelToEngine =
   | { type: "ready" }
-  | { type: "height"; height: number; empty?: boolean }
+  /** `width`: a largura que o conteúdo pede, só do painel que ligou `autoWidth`. */
+  | { type: "height"; height: number; empty?: boolean; width?: number }
   | { type: "send"; data: unknown; to?: DataTarget }
   | { type: "request"; id: string; name: string; data?: unknown }
   /** O painel sabe fechar (um que abre por atalho, como o mercado): o X do cabeçalho fecha em vez de tirar da tela. */
@@ -135,7 +136,7 @@ const ENGINE_TO_PANEL: Record<EngineToPanel["type"], Shape> = {
 
 const PANEL_TO_ENGINE: Record<PanelToEngine["type"], Shape> = {
   ready: {},
-  height: { height: isNumber, empty: optional(isBoolean) },
+  height: { height: isNumber, empty: optional(isBoolean), width: optional(isNumber) },
   send: { data: anything, to: optional(isString) },
   request: { id: isString, name: isString, data: anything },
   closable: { closable: isBoolean },

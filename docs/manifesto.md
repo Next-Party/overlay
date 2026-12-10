@@ -60,29 +60,50 @@ Campo desconhecido é erro: assim um erro de digitação não passa calado.
 
 ## Opções do painel (`settings`)
 
-O que muda o jeito de um painel aparecer sobre o jogo (quantas linhas, o que mostrar, o formato) fica no próprio
-painel: o motor mostra as opções no cartão de opções dele, ao lado da prévia, guarda a escolha da pessoa e manda os
-valores ao painel em `state.options`. O painel só lê; a regra de negócio continua na interface do addon.
+O cartão de opções é **só do conteúdo**: o que o painel mostra e como (colunas, linhas, ordem, filtro, cores). O motor
+mostra as opções ao lado da prévia, guarda a escolha da pessoa e manda os valores ao painel em `state.options`. O painel
+só lê; a regra de negócio continua na interface do addon.
+
+Não declare o que já é do motor: mostrar e tirar da tela, travar, recolher, lugar e tamanho ficam nos ícones em cima do
+painel e nas alças; fundo, opacidade e "crescer para cima" ficam na seção **Painel**, que o motor põe no fim de todo
+cartão (no fim da última aba, se houver abas).
 
 ```json
 "settings": [
-  { "id": "segundos", "label": "Mostrar os segundos", "type": "toggle", "default": true },
-  { "id": "formato", "label": "Formato", "type": "choice", "default": "24h",
-    "options": [{ "value": "24h", "label": "24 h" }, { "value": "12h", "label": "12 h" }] },
-  { "id": "letra", "label": "Tamanho da hora", "type": "range", "default": 20, "min": 12, "max": 40, "step": 2, "unit": "px",
-    "hint": "Só a hora; o resto segue o tamanho do painel." }
+  { "id": "colunas", "label": "Colunas", "type": "multi", "tab": "Colunas", "default": ["perigo", "naves"],
+    "max": 3, "ordered": true, "hint": "Na ordem em que foram marcadas.",
+    "options": [{ "value": "perigo", "label": "Perigo" }, { "value": "corp", "label": "Corp" },
+                { "value": "naves", "label": "Nave" }, { "value": "marcas", "label": "Marca" }] },
+  { "id": "linhas", "label": "Linhas", "type": "range", "tab": "Linhas", "section": "Tamanho",
+    "default": 5, "min": 1, "max": 20, "maxLabel": "Todas" },
+  { "id": "ordem", "label": "Ordenar por", "type": "choice", "tab": "Linhas", "default": "perigo",
+    "options": [{ "value": "perigo", "label": "Perigo", "hint": "O mais perigoso em cima." },
+                { "value": "nome", "label": "Nome" }] },
+  { "id": "destaque", "label": "Destacar perigo alto", "type": "toggle", "tab": "Estilo", "default": true },
+  { "id": "cor-destaque", "label": "Cor do destaque", "type": "color", "tab": "Estilo", "default": "#ff5c5c",
+    "showIf": { "id": "destaque", "value": true } }
 ]
 ```
 
 | Tipo | Campos | O painel recebe |
 | --- | --- | --- |
 | `toggle` | `default` (true/false) | `true` ou `false` |
-| `choice` | `options` (de 2 a 8 `{ value, label }`), `default` (um dos `value`) | o `value` escolhido |
-| `range` | `min`, `max`, `default`, `step` e `unit` opcionais | o número, dentro de `min` e `max` |
+| `choice` | `options` (de 2 a 8 `{ value, label, hint? }`), `default` (um dos `value`) | o `value` escolhido |
+| `range` | `min`, `max`, `default`; `step`, `unit` e `maxLabel` (o texto no máximo, ex.: "Todas") opcionais | o número, dentro de `min` e `max` |
+| `multi` | `options` (de 1 a 24), `default` (lista de `value`); `max` (quantas no máximo) e `ordered` (numera na ordem marcada) opcionais | a lista de `value` marcados, na ordem em que foram marcados |
+| `color` | `default` (`#rrggbb`) | a cor `#rrggbb` |
 
-Todas têm `id` (kebab-case, único no painel), `label` (até 40 letras) e `hint` opcional (até 120). No máximo 12
-opções por painel: o que é grande vai para a interface do addon. Valor guardado que não serve mais (a escolha saiu da
-lista, o número passou do limite) volta ao padrão.
+Todas têm `id` (kebab-case, único no painel), `label` (até 40 letras) e, opcionais:
+
+- `hint` (até 160): a explicação, no (i) ao lado do nome;
+- `tab` (até 20): a aba. Num painel com abas, toda opção diz a sua; a ordem das abas é a da primeira opção de cada;
+- `section` (até 30): abre uma seção com esse título antes da opção;
+- `showIf` (`{ "id", "value" }`): a opção só aparece quando outra, declarada **antes**, tem esse valor (`true`/`false`
+  num `toggle`, um `value` num `choice`; num `multi`, quando a lista inclui o valor). Ela aparece recuada embaixo da
+  outra, e o painel recebe o valor dela mesmo escondida.
+
+No máximo 12 opções por painel; com abas, 12 por aba e 6 abas. O que é maior vai para a interface do addon. Valor
+guardado que não serve mais (a escolha saiu da lista, o número passou do limite) volta ao padrão.
 
 ```ts
 panel.onState((state) => {

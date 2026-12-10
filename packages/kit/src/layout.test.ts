@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changePanel, dragTo, nudge, placePanel, placeSettings, readLayout, resizeSide, resizeTo, settingsSide } from "./layout.ts";
+import { changePanel, dragTo, nudge, placePanel, placeSettings, readLayout, resizeSide, resizeTo, panelWidth, settingsSide, toggleGrowUp } from "./layout.ts";
 
 const defaults = { "demo/a": { x: 0.5, y: 0.02 }, "demo/b": { x: 0, y: 1 } };
 
@@ -120,5 +120,51 @@ describe("settingsSide", () => {
     expect(settingsSide({ x: 0.9, y: 0.5 })).toBe("left");
     expect(settingsSide({ x: 0.5, y: 0.9 })).toBe("top");
     expect(settingsSide({ x: 0.5, y: 0.1 })).toBe("bottom");
+  });
+});
+
+describe("crescer para cima", () => {
+  const area = { width: 1000, height: 1000 };
+  const size = { width: 200, height: 200 };
+
+  it("a base fica em y e o painel sobe dali", () => {
+    expect(placePanel({ x: 0, y: 0.9, growUp: true })).toMatchObject({ top: "90%", transform: "translate(0%, -100%) scale(1)", transformOrigin: "0% 100%" });
+  });
+
+  it("ligar e desligar não tira o painel do lugar", () => {
+    // Topo em 400 px (0,5 do espaço livre de 800): a base fica em 600 px, 0,6 da tela.
+    const up = toggleGrowUp({ y: 0.5 }, true, area, size);
+    expect(up.growUp).toBe(true);
+    expect(up.y).toBeCloseTo(0.6);
+    expect(toggleGrowUp(up, false, area, size).y).toBeCloseTo(0.5);
+  });
+
+  it("arrastando, a base anda em fração da tela e o topo não sai por cima", () => {
+    expect(dragTo({ x: 0, y: 0.6, growUp: true }, { dx: 0, dy: 100 }, area, size).y).toBeCloseTo(0.7);
+    expect(dragTo({ x: 0, y: 0.6, growUp: true }, { dx: 0, dy: -900 }, area, size).y).toBeCloseTo(0.2);
+  });
+
+  it("o layout guarda o crescer para cima e a opacidade do painel", () => {
+    const layout = readLayout(JSON.stringify({ "a/p": { growUp: true, alpha: 5 } }), { "a/p": { x: 0, y: 0 } });
+    expect(layout["a/p"]).toMatchObject({ growUp: true, alpha: 20 });
+  });
+});
+
+describe("largura do conteúdo", () => {
+  it("a escolhida pela borda vale sempre", () => {
+    expect(panelWidth(220, 300, 900, 1920, 100)).toBe(300);
+  });
+
+  it("sem escolha, exatamente a do conteúdo, nunca menor que a barra de título", () => {
+    expect(panelWidth(220, undefined, 360, 1920, 100)).toBe(360);
+    expect(panelWidth(220, undefined, 150, 1920, 100)).toBe(150);
+    expect(panelWidth(220, undefined, 50, 1920, 100, 118)).toBe(118);
+    // Sem a medida (painel sem autoWidth ou antes dela), a do manifesto.
+    expect(panelWidth(220, undefined, undefined, 1920, 100, 118)).toBe(220);
+  });
+
+  it("o teto é 60% da tela, no tamanho escolhido", () => {
+    expect(panelWidth(220, undefined, 5000, 1000, 100)).toBe(600);
+    expect(panelWidth(220, undefined, 5000, 1000, 200)).toBe(300);
   });
 });

@@ -122,8 +122,8 @@
           },
           "settings": {
             "type": "array",
-            "maxItems": 12,
-            "description": "Opções do painel que a pessoa ajusta no cartão de opções, ao lado da prévia. O painel recebe os valores em PanelState.options.",
+            "maxItems": 72,
+            "description": "Opções do painel que a pessoa ajusta no cartão de opções, ao lado da prévia: só o conteúdo (o que o painel mostra e como). O painel recebe os valores em PanelState.options. Até 12 por painel; com abas (tab), até 12 por aba e 6 abas.",
             "items": {
               "oneOf": [
                 {
@@ -149,7 +149,39 @@
                     "hint": {
                       "type": "string",
                       "minLength": 1,
-                      "maxLength": 120
+                      "maxLength": 160
+                    },
+                    "tab": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20,
+                      "description": "A aba da opção. Num painel com abas, toda opção diz a sua."
+                    },
+                    "section": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 30,
+                      "description": "Abre uma seção com este título antes da opção."
+                    },
+                    "showIf": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "value"
+                      ],
+                      "description": "Mostra a opção só quando outra, declarada antes, tem este valor (na multi: inclui o valor).",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": [
+                            "boolean",
+                            "string"
+                          ]
+                        }
+                      }
                     },
                     "type": {
                       "const": "toggle"
@@ -183,7 +215,39 @@
                     "hint": {
                       "type": "string",
                       "minLength": 1,
-                      "maxLength": 120
+                      "maxLength": 160
+                    },
+                    "tab": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20,
+                      "description": "A aba da opção. Num painel com abas, toda opção diz a sua."
+                    },
+                    "section": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 30,
+                      "description": "Abre uma seção com este título antes da opção."
+                    },
+                    "showIf": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "value"
+                      ],
+                      "description": "Mostra a opção só quando outra, declarada antes, tem este valor (na multi: inclui o valor).",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": [
+                            "boolean",
+                            "string"
+                          ]
+                        }
+                      }
                     },
                     "type": {
                       "const": "choice"
@@ -212,6 +276,11 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 30
+                          },
+                          "hint": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
                           }
                         }
                       }
@@ -243,7 +312,39 @@
                     "hint": {
                       "type": "string",
                       "minLength": 1,
-                      "maxLength": 120
+                      "maxLength": 160
+                    },
+                    "tab": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20,
+                      "description": "A aba da opção. Num painel com abas, toda opção diz a sua."
+                    },
+                    "section": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 30,
+                      "description": "Abre uma seção com este título antes da opção."
+                    },
+                    "showIf": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "value"
+                      ],
+                      "description": "Mostra a opção só quando outra, declarada antes, tem este valor (na multi: inclui o valor).",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": [
+                            "boolean",
+                            "string"
+                          ]
+                        }
+                      }
                     },
                     "type": {
                       "const": "range"
@@ -265,6 +366,187 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 8
+                    },
+                    "maxLabel": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 12,
+                      "description": "O que aparece no lugar do número quando está no máximo (ex.: \"Todos\")."
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "label",
+                    "type",
+                    "default",
+                    "options"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 40,
+                      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "hint": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "tab": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20,
+                      "description": "A aba da opção. Num painel com abas, toda opção diz a sua."
+                    },
+                    "section": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 30,
+                      "description": "Abre uma seção com este título antes da opção."
+                    },
+                    "showIf": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "value"
+                      ],
+                      "description": "Mostra a opção só quando outra, declarada antes, tem este valor (na multi: inclui o valor).",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": [
+                            "boolean",
+                            "string"
+                          ]
+                        }
+                      }
+                    },
+                    "type": {
+                      "const": "multi"
+                    },
+                    "default": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "uniqueItems": true
+                    },
+                    "options": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 24,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "value",
+                          "label"
+                        ],
+                        "properties": {
+                          "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 30
+                          },
+                          "hint": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          }
+                        }
+                      }
+                    },
+                    "max": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Quantas escolhas no máximo."
+                    },
+                    "ordered": {
+                      "type": "boolean",
+                      "description": "Numera as escolhas na ordem em que foram marcadas (a ordem das colunas)."
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "label",
+                    "type",
+                    "default"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 40,
+                      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "hint": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "tab": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20,
+                      "description": "A aba da opção. Num painel com abas, toda opção diz a sua."
+                    },
+                    "section": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 30,
+                      "description": "Abre uma seção com este título antes da opção."
+                    },
+                    "showIf": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "value"
+                      ],
+                      "description": "Mostra a opção só quando outra, declarada antes, tem este valor (na multi: inclui o valor).",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": [
+                            "boolean",
+                            "string"
+                          ]
+                        }
+                      }
+                    },
+                    "type": {
+                      "const": "color"
+                    },
+                    "default": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
                     }
                   }
                 }
@@ -343,12 +625,34 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "path", "match", "access"],
+        "required": [
+          "id",
+          "path",
+          "match",
+          "access"
+        ],
         "properties": {
-          "id": { "type": "string", "maxLength": 40, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
-          "path": { "type": "string", "maxLength": 260, "description": "Começa por {game}, %DOCUMENTS%, %LOCALAPPDATA%, %APPDATA% ou %USERPROFILE%; * vale um nível de pasta." },
-          "match": { "type": "string", "maxLength": 200, "description": "Expressão regular sobre o nome do arquivo." },
-          "access": { "enum": ["read", "write"] }
+          "id": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 260,
+            "description": "Começa por {game}, %DOCUMENTS%, %LOCALAPPDATA%, %APPDATA% ou %USERPROFILE%; * vale um nível de pasta."
+          },
+          "match": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Expressão regular sobre o nome do arquivo."
+          },
+          "access": {
+            "enum": [
+              "read",
+              "write"
+            ]
+          }
         }
       }
     }

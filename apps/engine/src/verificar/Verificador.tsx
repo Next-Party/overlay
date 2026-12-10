@@ -1,9 +1,9 @@
-import { applyThemeVariables, DEFAULT_LOOK, type InstalledPanel, type OptionValue, optionValue, type PanelLayout, type PanelState, panelOptions, parseThemeCss, type ThemeVariables } from "@overlay/kit";
+import { applyThemeVariables, DEFAULT_LOOK, type InstalledPanel, type OptionValue, type PanelLayout, type PanelState, panelOptions, parseThemeCss, type ThemeVariables } from "@overlay/kit";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { FitPreview } from "../FitPreview.tsx";
 import { PanelFrame } from "../PanelFrame.tsx";
 import { PanelRouter } from "../panel-router.ts";
-import { AddonSetting } from "../SettingsCard.tsx";
+import { SettingsList } from "../SettingsCard.tsx";
 import { type Height, PREVIEW } from "../tipos.ts";
 import { type Check, checkManifest, checkPanel, type ManifestReport, type PanelProbe } from "./checks.ts";
 
@@ -203,7 +203,10 @@ function PanelCheck({ panel, theme }: { panel: InstalledPanel; theme: ThemeVaria
           router.post(key, { type: "init", addon: panel.addon, panel: panel.panel.id, role: "panel", theme: latest.current.theme, state: stateOf(key === previewKey) });
           return;
         case "height":
-          setHeights((current) => ({ ...current, [key]: { height: Math.max(0, message.height), empty: message.empty === true } }));
+          setHeights((current) => ({
+            ...current,
+            [key]: { height: Math.max(0, message.height), empty: message.empty === true, ...(message.width === undefined ? {} : { width: Math.max(0, Math.min(4000, message.width)) }) },
+          }));
           return;
         case "request":
           // Aqui não há host: anota o pedido e responde que é só verificação.
@@ -252,9 +255,7 @@ function PanelCheck({ panel, theme }: { panel: InstalledPanel; theme: ThemeVaria
           {settings.length > 0 ? (
             <div className="opcoes-verificadas">
               <h3>Opções do painel</h3>
-              {settings.map((setting) => (
-                <AddonSetting key={setting.id} setting={setting} value={optionValue(setting, options[setting.id])} onChange={(value) => setOptions((current) => ({ ...current, [setting.id]: value }))} />
-              ))}
+              <SettingsList settings={settings} all={settings} values={panelOptions(settings, options)} onChange={(id, value) => setOptions((current) => ({ ...current, [id]: value }))} />
             </div>
           ) : null}
         </div>

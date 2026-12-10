@@ -179,6 +179,11 @@ body {
   cursor: ns-resize;
 }
 
+.borda.altura.topo {
+  top: -4px;
+  bottom: auto;
+}
+
 .borda:hover {
   background: color-mix(in srgb, var(--overlay-accent) 40%, transparent);
 }
@@ -713,4 +718,171 @@ body {
   padding: 3px 8px;
   font-size: 11px;
   font-weight: 600;
+}
+
+/* O cartão de opções: abas, seções, a opção que depende de outra e os controles novos. */
+.abas {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -4px -16px 0;
+  border-bottom: 1px solid var(--overlay-line);
+}
+
+.abas button {
+  flex: 1 0 33%;
+  padding: 8px 6px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--overlay-text-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.abas button[aria-selected="true"] {
+  border-bottom-color: var(--overlay-accent-strong);
+  color: var(--overlay-text-strong);
+}
+
+.lista-opcoes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: min(520px, calc(100vh - 160px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  margin-right: -8px;
+  padding-right: 8px;
+}
+
+.secao {
+  margin: 6px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--overlay-line);
+  color: var(--overlay-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lista-opcoes > .secao:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--overlay-text);
+}
+
+.rotulo-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.contagem {
+  color: var(--overlay-text-muted);
+  font-size: 11px;
+}
+
+.info {
+  display: inline-flex;
+  width: 13px;
+  height: 13px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--overlay-text-muted);
+  border-radius: 50%;
+  color: var(--overlay-text-muted);
+  font-size: 9px;
+  font-style: italic;
+  font-weight: 700;
+  cursor: help;
+}
+
+/* A opção que depende da de cima: recuada, com o traço em "L" até ela. */
+.dependente {
+  position: relative;
+  padding-left: 18px;
+}
+
+.dependente::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 6px;
+  width: 8px;
+  height: 16px;
+  border-bottom: 1px solid var(--overlay-line-strong);
+  border-left: 1px solid var(--overlay-line-strong);
+}
+
+.multi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ficha-opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--overlay-line-strong);
+  border-radius: var(--overlay-radius);
+  background: var(--overlay-surface-raised);
+  color: var(--overlay-text-muted);
+  cursor: pointer;
+}
+
+.ficha-opcao[aria-pressed="true"] {
+  border-color: var(--overlay-accent-strong);
+  background: color-mix(in srgb, var(--overlay-accent-strong) 25%, var(--overlay-surface-raised));
+  color: var(--overlay-text-strong);
+}
+
+.ficha-opcao:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ordem {
+  display: inline-flex;
+  min-width: 15px;
+  height: 15px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--overlay-accent-strong);
+  color: var(--overlay-on-accent);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.cor {
+  position: relative;
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--overlay-line-strong);
+  border-radius: var(--overlay-radius);
+  background: var(--overlay-surface-raised);
+  cursor: pointer;
+}
+
+.cor .amostra {
+  width: 22px;
+  height: 16px;
+  border-radius: 3px;
+}
+
+.cor input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
 }

@@ -23,6 +23,13 @@ export interface PanelOptions {
   applyTheme?: boolean;
   /** Informa a altura do conteúdo sozinho, a cada mudança (padrão: sim). */
   autoHeight?: boolean;
+  /**
+   * Informa também a largura que o conteúdo pede, com cada linha inteira, sem quebrar (padrão: não). O motor abre o
+   * painel exatamente nessa largura (nunca mais estreito que a barra de título, nunca mais largo que 60% da tela) até a
+   * pessoa escolher outra pela borda. Bom para tabela e lista cujas colunas a pessoa escolhe; texto corrido longo
+   * pediria a largura do teto.
+   */
+  autoWidth?: boolean;
   /** Quanto espera a resposta de um pedido. */
   requestTimeoutMs?: number;
   /**
@@ -104,6 +111,8 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
   let theme: ThemeVariables = {};
   let applied: string[] = [];
   let lastHeight = -1;
+  let lastWidth = -1;
+  let mutations: MutationObserver | null = null;
   let nextId = 0;
   const pending = new Map<string, { resolve: (value: unknown) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }>();
   const listeners = { init: new Set<(info: PanelInfo, state: PanelState) => void>(), state: new Set<(state: PanelState) => void>(), theme: new Set<(theme: ThemeVariables) => void>(), data: new Set<(data: unknown, from: DataSource | undefined) => void>() };
@@ -202,13 +211,28 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
     }
   }
 
+  /** A largura do conteúdo com cada linha inteira: o `<body>` em `max-content` por um instante, sem desenhar. */
+  function naturalWidth(): number | undefined {
+    const body = document.body;
+    if (!options.autoWidth || !body) return undefined;
+    const before = body.style.width;
+    body.style.width = "max-content";
+    const width = Math.ceil(body.getBoundingClientRect().width);
+    body.style.width = before;
+    // A troca de estilo acima é da própria medida: o observador de mudanças não pode medir de novo por causa dela.
+    mutations?.takeRecords();
+    return width > 0 ? width : undefined;
+  }
+
   function measure(): void {
     if (options.autoHeight === false || parentOrigin === null) return;
+    const width = naturalWidth();
     const height = Math.ceil(document.body?.scrollHeight ?? document.documentElement.scrollHeight);
-    if (height !== lastHeight) {
+    if (height !== lastHeight || (width !== undefined && width !== lastWidth)) {
       lastHeight = height;
+      if (width !== undefined) lastWidth = width;
       // Sem nada desenhado, o painel está vazio: o motor o esconde fora do editor (e o mostra quando abrir).
-      post(height === 0 ? { type: "height", height, empty: true } : { type: "height", height });
+      post({ type: "height", height, ...(height === 0 ? { empty: true } : {}), ...(width === undefined ? {} : { width }) });
     }
   }
 
@@ -295,6 +319,21 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
   const observer = ResizeObserverClass && options.autoHeight !== false ? new ResizeObserverClass(measure) : null;
   // O `<body>`, não o `<html>`: dentro do iframe o `<html>` tem a altura do iframe e não muda com o conteúdo.
   if (observer) observer.observe(document.body ?? document.documentElement);
+  // Com a largura do conteúdo, mudar o texto sem mudar o tamanho (uma linha que passou a cortar) também mede de novo.
+  const MutationObserverClass = (self as unknown as { MutationObserver?: typeof MutationObserver }).MutationObserver;
+  let measuring = false;
+  mutations =
+    options.autoWidth && options.autoHeight !== false && MutationObserverClass
+      ? new MutationObserverClass(() => {
+          if (measuring) return;
+          measuring = true;
+          queueMicrotask(() => {
+            measuring = false;
+            measure();
+          });
+        })
+      : null;
+  if (mutations && document.body) mutations.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "style"] });
 
   function subscribe<T>(set: Set<T>, listener: T): () => void {
     set.add(listener);
@@ -343,7 +382,9 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
     reportHeight(height, empty) {
       const value = Math.max(0, Math.ceil(height ?? document.body?.scrollHeight ?? 0));
       lastHeight = value;
-      post(empty === undefined ? { type: "height", height: value } : { type: "height", height: value, empty });
+      const width = naturalWidth();
+      if (width !== undefined) lastWidth = width;
+      post({ type: "height", height: value, ...(empty === undefined ? {} : { empty }), ...(width === undefined ? {} : { width }) });
     },
     close() {
       self.removeEventListener("message", onMessage);
@@ -353,6 +394,7 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
       stopBridge?.();
       clearInterval(readyTimer);
       observer?.disconnect();
+      mutations?.disconnect();
       for (const wait of pending.values()) {
         clearTimeout(wait.timer);
         wait.reject(new Error("conexão fechada"));
@@ -360,4 +402,78 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
       pending.clear();
     },
   };
+}
+
+/** O estilo da caixa que rola: barra fina nas cores do tema, sem setas, e as bordas que somem onde há mais linhas. */
+const SCROLL_STYLE = `
+[data-overlay-rolagem] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  --overlay-rolagem-borda: 14px;
+}
+[data-overlay-rolagem]::-webkit-scrollbar { width: 5px; }
+[data-overlay-rolagem]::-webkit-scrollbar-button { display: none; height: 0; }
+[data-overlay-rolagem]::-webkit-scrollbar-track { background: transparent; }
+[data-overlay-rolagem]::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--overlay-text-muted, currentColor) 40%, transparent);
+}
+[data-overlay-rolagem]:hover::-webkit-scrollbar-thumb { background: var(--overlay-text-muted, currentColor); }
+[data-overlay-rolagem][data-mais-abaixo] {
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--overlay-rolagem-borda)), transparent);
+}
+[data-overlay-rolagem][data-mais-acima] {
+  mask-image: linear-gradient(to top, black calc(100% - var(--overlay-rolagem-borda)), transparent);
+}
+[data-overlay-rolagem][data-mais-acima][data-mais-abaixo] {
+  mask-image: linear-gradient(to bottom, transparent, black var(--overlay-rolagem-borda), black calc(100% - var(--overlay-rolagem-borda)), transparent);
+}
+`;
+
+const styled = new WeakSet<Document>();
+const watched = new WeakSet<HTMLElement>();
+
+/** Marca as bordas da caixa onde ainda há linhas escondidas (somem num degradê, para dizer que rola). */
+function markEdges(box: HTMLElement): void {
+  const above = box.scrollTop > 1;
+  const below = box.scrollTop + box.clientHeight < box.scrollHeight - 1;
+  box.toggleAttribute("data-mais-acima", above);
+  box.toggleAttribute("data-mais-abaixo", below);
+}
+
+/**
+ * Mostra só as primeiras `rows` linhas de uma lista ou tabela e deixa o resto rolar por dentro: é o que a opção "Linhas"
+ * de um painel quer dizer (quantas aparecem de uma vez, não quantas existem). O `box` é a caixa que rola; as linhas são
+ * os elementos de `rowSelector` dentro dela. Com menos linhas que o limite (ou `rows` 0), a caixa volta ao normal.
+ * Chame de novo depois de cada desenho. A barra é fina e segue o tema, e a borda de cima ou de baixo some num degradê
+ * enquanto houver linhas escondidas daquele lado. Cabeçalho de tabela fica melhor fora da caixa (o que rola some sob
+ * o degradê, não por trás de um cabeçalho opaco).
+ */
+export function showRows(box: HTMLElement, rows: number, rowSelector = "tbody tr, li"): void {
+  const items = box.querySelectorAll<HTMLElement>(rowSelector);
+  if (!(rows > 0) || items.length <= rows) {
+    box.style.maxHeight = "";
+    box.removeAttribute("data-overlay-rolagem");
+    box.removeAttribute("data-mais-acima");
+    box.removeAttribute("data-mais-abaixo");
+    return;
+  }
+  const doc = box.ownerDocument;
+  if (!styled.has(doc)) {
+    styled.add(doc);
+    const style = doc.createElement("style");
+    style.textContent = SCROLL_STYLE;
+    doc.head.append(style);
+  }
+  box.setAttribute("data-overlay-rolagem", "");
+  const last = items[Math.floor(rows) - 1]!;
+  // Com a caixa já rolada, as linhas sobem junto: o `scrollTop` volta a medida para o topo do conteúdo.
+  const height = last.getBoundingClientRect().bottom - box.getBoundingClientRect().top + box.scrollTop;
+  box.style.maxHeight = `${Math.ceil(height)}px`;
+  if (!watched.has(box)) {
+    watched.add(box);
+    box.addEventListener("scroll", () => markEdges(box), { passive: true });
+  }
+  markEdges(box);
 }

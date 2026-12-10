@@ -2,7 +2,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 // `vite build --mode demo`: o motor com o host de teste e os painéis de exemplo, para a demo do GitHub Pages.
-const demo = ["dev.html", "demo/interface.html", "demo/relogio.html", "demo/notas.html", "demo/fundo.html"];
+const demo = ["dev.html", "demo/interface.html", "demo/relogio.html", "demo/notas.html", "demo/placar.html", "demo/fundo.html"];
 
 export default defineConfig(({ mode }) => ({
   plugins: [react()],

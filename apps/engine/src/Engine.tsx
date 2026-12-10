@@ -146,7 +146,8 @@ export function Engine({ host, origin = window.location.origin }: { host: HostLi
           // Abriu com tudo escondido (estava vazio): aparece. Ficou vazio: volta a seguir o "esconder".
           if (!preview && hiddenNow.current && !empty && wasEmpty) setRaised((set) => new Set(set).add(key));
           if (empty) setRaised((set) => (set.has(key) ? new Set([...set].filter((item) => item !== key)) : set));
-          setHeights((current) => ({ ...current, [key]: { height: Math.max(0, Math.min(4000, message.height)), empty } }));
+          const width = message.width === undefined ? undefined : Math.max(0, Math.min(4000, message.width));
+          setHeights((current) => ({ ...current, [key]: { height: Math.max(0, Math.min(4000, message.height)), empty, ...(width === undefined ? {} : { width }) } }));
           return;
         }
         case "closable":

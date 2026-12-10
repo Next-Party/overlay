@@ -128,11 +128,27 @@ verdade nem pode pedir nada ao host: mostre um exemplo fixo. Sem exemplo, a pré
 
 ### 4. As opções do painel
 
-Declare em `settings` e leia em `state.options`. Os três tipos são `toggle` (liga e desliga), `choice` (de 2 a 8
-escolhas) e `range` (número entre `min` e `max`). O motor mostra cada um com o controle certo, guarda a escolha e manda
-o valor ao painel já com o padrão. Detalhes em [manifesto.md](manifesto.md#opções-do-painel-settings).
+Declare em `settings` e leia em `state.options`. Os tipos são `toggle` (liga e desliga), `choice` (de 2 a 8
+escolhas), `range` (número entre `min` e `max`), `multi` (várias escolhas, como as colunas de uma tabela) e `color`.
+Painel com muita opção as divide em abas (`tab`) e seções (`section`); a opção que só vale com outra ligada usa
+`showIf`. O motor mostra cada uma com o controle certo, guarda a escolha e manda o valor ao painel já com o padrão.
+Detalhes em [manifesto.md](manifesto.md#opções-do-painel-settings).
 
-Opção é sobre **como o card aparece**. Regra de negócio, contas e listas longas vão para a página própria do addon.
+Se o que o painel mostra muda de largura com as opções (colunas que a pessoa liga e desliga), conecte com
+`connectPanel({ autoWidth: true })`: o painel abre exatamente na largura que o conteúdo pede, sem quebrar linha e sem
+sobra, nunca mais estreito que a barra de título (o nome e os botões inteiros) nem mais largo que 60% da tela, até a
+pessoa escolher outra pela borda (dois cliques na borda voltam à automática). A `width` do manifesto vale só antes da
+primeira medida. Use largura fixa (px, `ch`) nas colunas: largura em % não tem um "tamanho do conteúdo".
+
+Uma opção "Linhas" diz **quantas aparecem de uma vez**, não quantas existem: desenhe todas e chame
+`showRows(caixa, linhas)` (de `@overlay/kit/painel`) depois de cada desenho. O kit limita a altura da caixa às primeiras
+linhas e o resto rola por dentro do painel, com barra fina nas cores do tema e um degradê na borda onde ainda há
+linhas escondidas. Use `maxLabel` ("Todas") no máximo e passe 0 para não limitar. Deixe o cabeçalho de uma tabela fora
+da caixa que rola (o exemplo "Ameaças" da demo usa duas tabelas com as mesmas colunas fixas).
+
+Opção é sobre **o que o card mostra e como**: colunas, quantas linhas, ordem, filtro, cores. Mostrar, travar, recolher,
+tamanho, fundo e opacidade já são do motor: não repita. Regra de negócio, contas e listas longas vão para a página
+própria do addon.
 
 ### 5. Quando o painel precisa do teclado inteiro
 

@@ -2,7 +2,7 @@
   "id": "demo",
   "name": "Demonstração",
   "game": "demo",
-  "description": "Dois painéis e uma página de fundo para ver o motor funcionando no npm run dev.",
+  "description": "Três painéis e uma página de fundo para ver o motor funcionando no npm run dev.",
   "version": "0.1.0",
   "interface": "interface.html",
   "panels": [
@@ -60,6 +60,118 @@
         "x": 0.5,
         "y": 0.04
       }
+    },
+    {
+      "id": "placar",
+      "name": "Ameaças",
+      "url": "placar.html",
+      "width": 180,
+      "position": {
+        "x": 0.98,
+        "y": 0.3
+      },
+      "settings": [
+        {
+          "id": "colunas",
+          "label": "Colunas",
+          "type": "multi",
+          "tab": "Colunas",
+          "default": [
+            "perigo",
+            "naves"
+          ],
+          "max": 3,
+          "ordered": true,
+          "options": [
+            {
+              "value": "perigo",
+              "label": "Perigo"
+            },
+            {
+              "value": "corp",
+              "label": "Corp"
+            },
+            {
+              "value": "naves",
+              "label": "Nave"
+            },
+            {
+              "value": "marcas",
+              "label": "Marca"
+            }
+          ],
+          "hint": "Na ordem em que foram marcadas."
+        },
+        {
+          "id": "cabecalho",
+          "label": "Títulos das colunas",
+          "type": "toggle",
+          "default": true,
+          "tab": "Colunas"
+        },
+        {
+          "id": "linhas",
+          "label": "Linhas",
+          "type": "range",
+          "default": 5,
+          "min": 1,
+          "max": 10,
+          "maxLabel": "Todas",
+          "tab": "Linhas",
+          "section": "Tamanho",
+          "hint": "Quantas aparecem de uma vez; o resto rola dentro do painel."
+        },
+        {
+          "id": "ordem",
+          "label": "Ordenar por",
+          "type": "choice",
+          "default": "perigo",
+          "tab": "Linhas",
+          "section": "Ordem",
+          "options": [
+            {
+              "value": "perigo",
+              "label": "Perigo",
+              "hint": "O mais perigoso em cima."
+            },
+            {
+              "value": "nome",
+              "label": "Nome"
+            },
+            {
+              "value": "chegada",
+              "label": "Chegada",
+              "hint": "Quem entrou primeiro em cima."
+            }
+          ]
+        },
+        {
+          "id": "so-ameacas",
+          "label": "Só ameaças",
+          "type": "toggle",
+          "default": false,
+          "tab": "Linhas",
+          "hint": "Esconde os aliados (azuis)."
+        },
+        {
+          "id": "destaque",
+          "label": "Destacar perigo alto",
+          "type": "toggle",
+          "default": true,
+          "tab": "Estilo"
+        },
+        {
+          "id": "cor-destaque",
+          "label": "Cor do destaque",
+          "type": "color",
+          "default": "#ff5c5c",
+          "tab": "Estilo",
+          "showIf": {
+            "id": "destaque",
+            "value": true
+          }
+        }
+      ]
     }
   ],
   "background": "fundo.html",
