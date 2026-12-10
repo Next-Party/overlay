@@ -213,15 +213,18 @@ describe("showRows", () => {
     showRows(box, 5);
     // Cabeçalho de 20 px + 5 linhas de 20 px.
     expect(box.style.maxHeight).toBe("120px");
-    expect(box.style.overflowY).toBe("auto");
+    expect(box.hasAttribute("data-overlay-rolagem")).toBe(true);
+    expect(document.head.querySelectorAll("style").length).toBe(1);
+    showRows(box, 4);
+    expect(document.head.querySelectorAll("style").length).toBe(1);
   });
 
   it("com menos linhas que o limite, a caixa volta ao normal", () => {
     const box = list(3);
     box.style.maxHeight = "50px";
-    box.style.overflowY = "auto";
+    box.setAttribute("data-overlay-rolagem", "");
     showRows(box, 5);
     expect(box.style.maxHeight).toBe("");
-    expect(box.style.overflowY).toBe("");
+    expect(box.hasAttribute("data-overlay-rolagem")).toBe(false);
   });
 });

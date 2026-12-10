@@ -43,12 +43,26 @@ function render(): void {
   const list = options["so-ameacas"] === true ? PILOTOS.filter((pilot) => !pilot.azul) : [...PILOTOS];
   list.sort((a, b) => (order === "nome" ? a.nome.localeCompare(b.nome) : order === "chegada" ? a.chegou - b.chegou : b.perigo - a.perigo));
 
+  // O cabeçalho fica numa tabela à parte, fora da caixa que rola: as linhas somem no degradê da borda, nunca por trás
+  // dele. As duas tabelas têm as mesmas colunas fixas, então tudo fica alinhado.
+  const titles = ["Piloto", ...columns.map((column) => TITULOS[column] ?? column)];
+  const colgroup = () => {
+    const group = document.createElement("colgroup");
+    for (const [index] of titles.entries()) group.appendChild(Object.assign(document.createElement("col"), { className: index === 0 ? "nome" : "" }));
+    return group;
+  };
+  const parts: HTMLElement[] = [];
+  if (options.cabecalho !== false) {
+    const head = document.createElement("table");
+    head.className = "tabela";
+    head.append(colgroup());
+    const row = head.createTHead().insertRow();
+    for (const title of titles) row.appendChild(Object.assign(document.createElement("th"), { textContent: title }));
+    parts.push(head);
+  }
   const table = document.createElement("table");
   table.className = "tabela";
-  if (options.cabecalho !== false) {
-    const head = table.createTHead().insertRow();
-    for (const title of ["Piloto", ...columns.map((column) => TITULOS[column] ?? column)]) head.appendChild(Object.assign(document.createElement("th"), { textContent: title }));
-  }
+  table.append(colgroup());
   const body = table.createTBody();
   for (const pilot of list) {
     const row = body.insertRow();
@@ -59,11 +73,10 @@ function render(): void {
   // Todas as linhas vão para a tabela; "Linhas" diz quantas aparecem de uma vez e o resto rola por dentro (no máximo,
   // "Todas", nada rola).
   const box = document.createElement("div");
-  box.className = "rolagem";
   box.append(table);
-  app.replaceChildren(box);
-  const all = rows >= MAX_LINHAS;
-  showRows(box, all ? 0 : rows);
+  parts.push(box);
+  app.replaceChildren(...parts);
+  showRows(box, rows >= MAX_LINHAS ? 0 : rows);
 }
 
 /** O máximo da opção "Linhas" no manifesto: lá ele aparece como "Todas". */

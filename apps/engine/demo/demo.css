@@ -75,13 +75,21 @@ button {
   white-space: nowrap;
 }
 
-/* A caixa que rola quando há mais linhas que a opção "Linhas": o cabeçalho fica parado. */
-.rolagem {
-  scrollbar-width: thin;
+/* Cabeçalho e corpo em tabelas separadas (o corpo rola): colunas fixas para ficarem alinhadas. */
+.tabela {
+  table-layout: fixed;
 }
 
-.rolagem thead th {
-  position: sticky;
-  top: 0;
-  background: var(--overlay-panel-bg);
+.tabela col.nome {
+  width: 34%;
+}
+
+.tabela td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Com a barra de rolagem, o corpo perde a largura dela: o cabeçalho encolhe junto para as colunas baterem. */
+.tabela:has(+ [data-overlay-rolagem]) {
+  width: calc(100% - 5px);
 }

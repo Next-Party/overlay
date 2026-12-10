@@ -362,22 +362,76 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
   };
 }
 
+/** O estilo da caixa que rola: barra fina nas cores do tema, sem setas, e as bordas que somem onde há mais linhas. */
+const SCROLL_STYLE = `
+[data-overlay-rolagem] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  --overlay-rolagem-borda: 14px;
+}
+[data-overlay-rolagem]::-webkit-scrollbar { width: 5px; }
+[data-overlay-rolagem]::-webkit-scrollbar-button { display: none; height: 0; }
+[data-overlay-rolagem]::-webkit-scrollbar-track { background: transparent; }
+[data-overlay-rolagem]::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--overlay-text-muted, currentColor) 40%, transparent);
+}
+[data-overlay-rolagem]:hover::-webkit-scrollbar-thumb { background: var(--overlay-text-muted, currentColor); }
+[data-overlay-rolagem][data-mais-abaixo] {
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--overlay-rolagem-borda)), transparent);
+}
+[data-overlay-rolagem][data-mais-acima] {
+  mask-image: linear-gradient(to top, black calc(100% - var(--overlay-rolagem-borda)), transparent);
+}
+[data-overlay-rolagem][data-mais-acima][data-mais-abaixo] {
+  mask-image: linear-gradient(to bottom, transparent, black var(--overlay-rolagem-borda), black calc(100% - var(--overlay-rolagem-borda)), transparent);
+}
+`;
+
+const styled = new WeakSet<Document>();
+const watched = new WeakSet<HTMLElement>();
+
+/** Marca as bordas da caixa onde ainda há linhas escondidas (somem num degradê, para dizer que rola). */
+function markEdges(box: HTMLElement): void {
+  const above = box.scrollTop > 1;
+  const below = box.scrollTop + box.clientHeight < box.scrollHeight - 1;
+  box.toggleAttribute("data-mais-acima", above);
+  box.toggleAttribute("data-mais-abaixo", below);
+}
+
 /**
  * Mostra só as primeiras `rows` linhas de uma lista ou tabela e deixa o resto rolar por dentro: é o que a opção "Linhas"
  * de um painel quer dizer (quantas aparecem de uma vez, não quantas existem). O `box` é a caixa que rola; as linhas são
  * os elementos de `rowSelector` dentro dela. Com menos linhas que o limite (ou `rows` 0), a caixa volta ao normal.
- * Chame de novo depois de cada desenho: a altura sai da medida das linhas, com o cabeçalho junto.
+ * Chame de novo depois de cada desenho. A barra é fina e segue o tema, e a borda de cima ou de baixo some num degradê
+ * enquanto houver linhas escondidas daquele lado. Cabeçalho de tabela fica melhor fora da caixa (o que rola some sob
+ * o degradê, não por trás de um cabeçalho opaco).
  */
 export function showRows(box: HTMLElement, rows: number, rowSelector = "tbody tr, li"): void {
   const items = box.querySelectorAll<HTMLElement>(rowSelector);
   if (!(rows > 0) || items.length <= rows) {
     box.style.maxHeight = "";
-    box.style.overflowY = "";
+    box.removeAttribute("data-overlay-rolagem");
+    box.removeAttribute("data-mais-acima");
+    box.removeAttribute("data-mais-abaixo");
     return;
   }
+  const doc = box.ownerDocument;
+  if (!styled.has(doc)) {
+    styled.add(doc);
+    const style = doc.createElement("style");
+    style.textContent = SCROLL_STYLE;
+    doc.head.append(style);
+  }
+  box.setAttribute("data-overlay-rolagem", "");
   const last = items[Math.floor(rows) - 1]!;
   // Com a caixa já rolada, as linhas sobem junto: o `scrollTop` volta a medida para o topo do conteúdo.
   const height = last.getBoundingClientRect().bottom - box.getBoundingClientRect().top + box.scrollTop;
   box.style.maxHeight = `${Math.ceil(height)}px`;
-  box.style.overflowY = "auto";
+  if (!watched.has(box)) {
+    watched.add(box);
+    box.addEventListener("scroll", () => markEdges(box), { passive: true });
+  }
+  markEdges(box);
 }
