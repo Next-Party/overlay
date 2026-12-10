@@ -1,8 +1,11 @@
-import { dragTo, type InstalledPanel, type PanelLayout, panelSandbox, placePanel, resizeSide, resizeTo, snapTo } from "@overlay/kit";
+import { dragTo, type InstalledPanel, type PanelLayout, panelSandbox, panelWidth, placePanel, resizeSide, resizeTo, snapTo } from "@overlay/kit";
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef } from "react";
 import type { Height } from "./tipos.ts";
 import { ChevronIcon, CloseIcon, GearIcon, LockIcon, TrashIcon, UnlockIcon } from "./icons.tsx";
 import type { PanelRouter } from "./panel-router.ts";
+
+/** A borda da moldura de cada lado, em px (`.painel` no engine.css). */
+const FRAME_BORDER = 1;
 
 /** Antes de o painel dizer a altura dele. */
 const START_HEIGHT = 48;
@@ -68,8 +71,11 @@ export function PanelFrame({
   const movable = live && !layout.locked;
   const playing = !editing && !preview;
   const collapsed = layout.collapsed === true && !preview;
-  // A largura e a altura máxima escolhidas (sem elas, a do manifesto e a do conteúdo). Passou da altura, rola por dentro.
-  const width = layout.width ?? panel.panel.width;
+  // A largura e a altura máxima escolhidas (sem elas, a do conteúdo, se o painel informa, ou a do manifesto, e a altura
+  // do conteúdo). Passou da altura, rola por dentro.
+  // A largura do conteúdo é a da página; a moldura (`.painel`, border-box) soma a borda dos dois lados.
+  const natural = height?.width === undefined ? undefined : height.width + FRAME_BORDER * 2;
+  const width = panelWidth(panel.panel.width, layout.width, natural, window.innerWidth, preview ? 100 : layout.scale);
   const empty = height?.empty === true;
   const content = height?.height ?? START_HEIGHT;
   const frameHeight = empty || collapsed ? 0 : layout.height === undefined ? content : Math.min(content, layout.height);

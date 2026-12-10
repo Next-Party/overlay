@@ -23,6 +23,12 @@ export interface PanelOptions {
   applyTheme?: boolean;
   /** Informa a altura do conteúdo sozinho, a cada mudança (padrão: sim). */
   autoHeight?: boolean;
+  /**
+   * Informa também a largura que o conteúdo pede, com cada linha inteira, sem quebrar (padrão: não). O motor abre o
+   * painel nessa largura, com a do manifesto como mínimo e um teto, até a pessoa escolher outra pela borda. Bom para
+   * tabela e lista cujas colunas a pessoa escolhe; texto corrido longo pediria a largura do teto.
+   */
+  autoWidth?: boolean;
   /** Quanto espera a resposta de um pedido. */
   requestTimeoutMs?: number;
   /**
@@ -104,6 +110,8 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
   let theme: ThemeVariables = {};
   let applied: string[] = [];
   let lastHeight = -1;
+  let lastWidth = -1;
+  let mutations: MutationObserver | null = null;
   let nextId = 0;
   const pending = new Map<string, { resolve: (value: unknown) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }>();
   const listeners = { init: new Set<(info: PanelInfo, state: PanelState) => void>(), state: new Set<(state: PanelState) => void>(), theme: new Set<(theme: ThemeVariables) => void>(), data: new Set<(data: unknown, from: DataSource | undefined) => void>() };
@@ -202,13 +210,28 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
     }
   }
 
+  /** A largura do conteúdo com cada linha inteira: o `<body>` em `max-content` por um instante, sem desenhar. */
+  function naturalWidth(): number | undefined {
+    const body = document.body;
+    if (!options.autoWidth || !body) return undefined;
+    const before = body.style.width;
+    body.style.width = "max-content";
+    const width = Math.ceil(body.getBoundingClientRect().width);
+    body.style.width = before;
+    // A troca de estilo acima é da própria medida: o observador de mudanças não pode medir de novo por causa dela.
+    mutations?.takeRecords();
+    return width > 0 ? width : undefined;
+  }
+
   function measure(): void {
     if (options.autoHeight === false || parentOrigin === null) return;
+    const width = naturalWidth();
     const height = Math.ceil(document.body?.scrollHeight ?? document.documentElement.scrollHeight);
-    if (height !== lastHeight) {
+    if (height !== lastHeight || (width !== undefined && width !== lastWidth)) {
       lastHeight = height;
+      if (width !== undefined) lastWidth = width;
       // Sem nada desenhado, o painel está vazio: o motor o esconde fora do editor (e o mostra quando abrir).
-      post(height === 0 ? { type: "height", height, empty: true } : { type: "height", height });
+      post({ type: "height", height, ...(height === 0 ? { empty: true } : {}), ...(width === undefined ? {} : { width }) });
     }
   }
 
@@ -295,6 +318,21 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
   const observer = ResizeObserverClass && options.autoHeight !== false ? new ResizeObserverClass(measure) : null;
   // O `<body>`, não o `<html>`: dentro do iframe o `<html>` tem a altura do iframe e não muda com o conteúdo.
   if (observer) observer.observe(document.body ?? document.documentElement);
+  // Com a largura do conteúdo, mudar o texto sem mudar o tamanho (uma linha que passou a cortar) também mede de novo.
+  const MutationObserverClass = (self as unknown as { MutationObserver?: typeof MutationObserver }).MutationObserver;
+  let measuring = false;
+  mutations =
+    options.autoWidth && options.autoHeight !== false && MutationObserverClass
+      ? new MutationObserverClass(() => {
+          if (measuring) return;
+          measuring = true;
+          queueMicrotask(() => {
+            measuring = false;
+            measure();
+          });
+        })
+      : null;
+  if (mutations && document.body) mutations.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "style"] });
 
   function subscribe<T>(set: Set<T>, listener: T): () => void {
     set.add(listener);
@@ -343,7 +381,9 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
     reportHeight(height, empty) {
       const value = Math.max(0, Math.ceil(height ?? document.body?.scrollHeight ?? 0));
       lastHeight = value;
-      post(empty === undefined ? { type: "height", height: value } : { type: "height", height: value, empty });
+      const width = naturalWidth();
+      if (width !== undefined) lastWidth = width;
+      post({ type: "height", height: value, ...(empty === undefined ? {} : { empty }), ...(width === undefined ? {} : { width }) });
     },
     close() {
       self.removeEventListener("message", onMessage);
@@ -353,6 +393,7 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
       stopBridge?.();
       clearInterval(readyTimer);
       observer?.disconnect();
+      mutations?.disconnect();
       for (const wait of pending.values()) {
         clearTimeout(wait.timer);
         wait.reject(new Error("conexão fechada"));

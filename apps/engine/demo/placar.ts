@@ -4,7 +4,7 @@ import { connectPanel, showRows } from "@overlay/kit/painel";
 // (quantas aparecem de uma vez; o resto rola), ordem, filtro, cabeçalho e a cor do destaque, que só aparece com o
 // destaque ligado (showIf).
 const app = document.getElementById("app")!;
-const panel = connectPanel();
+const panel = connectPanel({ autoWidth: true });
 
 interface Pilot {
   nome: string;

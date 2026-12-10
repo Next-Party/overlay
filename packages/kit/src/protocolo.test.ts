@@ -20,6 +20,9 @@ describe("mensagens", () => {
     expect(parsePanelToEngine({ overlay: 1, type: "ready" })).toEqual({ overlay: 1, type: "ready" });
     expect(parsePanelToEngine({ overlay: 2, type: "ready" })).toBeNull();
     expect(parsePanelToEngine({ type: "ready" })).toBeNull();
+    // A largura do conteúdo é opcional na altura; número errado recusa a mensagem.
+    expect(parsePanelToEngine({ overlay: 1, type: "height", height: 80, width: 320 })).not.toBeNull();
+    expect(parsePanelToEngine({ overlay: 1, type: "height", height: 80, width: "larga" })).toBeNull();
     // "configure" é do host para o motor: o painel não pode mandar.
     expect(parsePanelToEngine({ overlay: 1, type: "configure", panels: [], theme: {}, layout: null })).toBeNull();
     expect(parseHostToEngine({ overlay: 1, type: "configure", panels: [], theme: {}, layout: null })).not.toBeNull();

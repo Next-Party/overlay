@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changePanel, dragTo, nudge, placePanel, placeSettings, readLayout, resizeSide, resizeTo, settingsSide, toggleGrowUp } from "./layout.ts";
+import { changePanel, dragTo, nudge, placePanel, placeSettings, readLayout, resizeSide, resizeTo, panelWidth, settingsSide, toggleGrowUp } from "./layout.ts";
 
 const defaults = { "demo/a": { x: 0.5, y: 0.02 }, "demo/b": { x: 0, y: 1 } };
 
@@ -147,5 +147,22 @@ describe("crescer para cima", () => {
   it("o layout guarda o crescer para cima e a opacidade do painel", () => {
     const layout = readLayout(JSON.stringify({ "a/p": { growUp: true, alpha: 5 } }), { "a/p": { x: 0, y: 0 } });
     expect(layout["a/p"]).toMatchObject({ growUp: true, alpha: 20 });
+  });
+});
+
+describe("largura do conteúdo", () => {
+  it("a escolhida pela borda vale sempre", () => {
+    expect(panelWidth(220, 300, 900, 1920, 100)).toBe(300);
+  });
+
+  it("sem escolha, a do conteúdo, nunca menor que a do manifesto", () => {
+    expect(panelWidth(220, undefined, 360, 1920, 100)).toBe(360);
+    expect(panelWidth(220, undefined, 150, 1920, 100)).toBe(220);
+    expect(panelWidth(220, undefined, undefined, 1920, 100)).toBe(220);
+  });
+
+  it("o teto é 60% da tela, no tamanho escolhido", () => {
+    expect(panelWidth(220, undefined, 5000, 1000, 100)).toBe(600);
+    expect(panelWidth(220, undefined, 5000, 1000, 200)).toBe(300);
   });
 });

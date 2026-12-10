@@ -5,4 +5,6 @@ export const PREVIEW = "#previa";
 export interface Height {
   height: number;
   empty: boolean;
+  /** A largura que o conteúdo pede (só no painel com `autoWidth`). */
+  width?: number;
 }

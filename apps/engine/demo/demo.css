@@ -75,21 +75,24 @@ button {
   white-space: nowrap;
 }
 
-/* Cabeçalho e corpo em tabelas separadas (o corpo rola): colunas fixas para ficarem alinhadas. */
+/*
+ * Cabeçalho e corpo em tabelas separadas (o corpo rola), com as mesmas colunas de largura fixa em px: ficam alinhadas e
+ * a largura da tabela é a soma delas, que é o que o painel informa ao motor (autoWidth).
+ */
 .tabela {
+  width: max-content;
   table-layout: fixed;
 }
 
+.tabela col {
+  width: 64px;
+}
+
 .tabela col.nome {
-  width: 34%;
+  width: 96px;
 }
 
 .tabela td {
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/* Com a barra de rolagem, o corpo perde a largura dela: o cabeçalho encolhe junto para as colunas baterem. */
-.tabela:has(+ [data-overlay-rolagem]) {
-  width: calc(100% - 5px);
 }
