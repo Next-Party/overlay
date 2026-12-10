@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { connectPanel } from "./painel.ts";
+import { connectPanel, showRows } from "./painel.ts";
 import { asWindow, fakeWindow } from "./testes-janela.ts";
 
 const state = { editing: false, visible: true, scale: 100, opacity: 80, preview: false };
@@ -194,5 +194,34 @@ describe("connectPanel", () => {
     panel.share("demo.rota", 1);
     expect(sent.at(-1)).toMatchObject({ type: "request", name: "shared.publish", data: { key: "demo.rota", value: 1 } });
     panel.close();
+  });
+});
+
+describe("showRows", () => {
+  function list(count: number): HTMLElement {
+    const box = document.createElement("div");
+    box.innerHTML = `<ul>${"<li></li>".repeat(count)}</ul>`;
+    box.getBoundingClientRect = () => ({ top: 100, bottom: 0 }) as DOMRect;
+    box.querySelectorAll("li").forEach((item, index) => {
+      item.getBoundingClientRect = () => ({ top: 120 + index * 20, bottom: 140 + index * 20 }) as DOMRect;
+    });
+    return box;
+  }
+
+  it("mostra as primeiras linhas e rola o resto", () => {
+    const box = list(10);
+    showRows(box, 5);
+    // Cabeçalho de 20 px + 5 linhas de 20 px.
+    expect(box.style.maxHeight).toBe("120px");
+    expect(box.style.overflowY).toBe("auto");
+  });
+
+  it("com menos linhas que o limite, a caixa volta ao normal", () => {
+    const box = list(3);
+    box.style.maxHeight = "50px";
+    box.style.overflowY = "auto";
+    showRows(box, 5);
+    expect(box.style.maxHeight).toBe("");
+    expect(box.style.overflowY).toBe("");
   });
 });

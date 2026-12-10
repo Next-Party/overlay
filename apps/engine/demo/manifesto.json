@@ -115,10 +115,11 @@
           "type": "range",
           "default": 5,
           "min": 1,
-          "max": 6,
+          "max": 10,
           "maxLabel": "Todas",
           "tab": "Linhas",
-          "section": "Tamanho"
+          "section": "Tamanho",
+          "hint": "Quantas aparecem de uma vez; o resto rola dentro do painel."
         },
         {
           "id": "ordem",

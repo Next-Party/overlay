@@ -361,3 +361,23 @@ export function connectPanel(options: PanelOptions = {}): PanelConnection {
     },
   };
 }
+
+/**
+ * Mostra só as primeiras `rows` linhas de uma lista ou tabela e deixa o resto rolar por dentro: é o que a opção "Linhas"
+ * de um painel quer dizer (quantas aparecem de uma vez, não quantas existem). O `box` é a caixa que rola; as linhas são
+ * os elementos de `rowSelector` dentro dela. Com menos linhas que o limite (ou `rows` 0), a caixa volta ao normal.
+ * Chame de novo depois de cada desenho: a altura sai da medida das linhas, com o cabeçalho junto.
+ */
+export function showRows(box: HTMLElement, rows: number, rowSelector = "tbody tr, li"): void {
+  const items = box.querySelectorAll<HTMLElement>(rowSelector);
+  if (!(rows > 0) || items.length <= rows) {
+    box.style.maxHeight = "";
+    box.style.overflowY = "";
+    return;
+  }
+  const last = items[Math.floor(rows) - 1]!;
+  // Com a caixa já rolada, as linhas sobem junto: o `scrollTop` volta a medida para o topo do conteúdo.
+  const height = last.getBoundingClientRect().bottom - box.getBoundingClientRect().top + box.scrollTop;
+  box.style.maxHeight = `${Math.ceil(height)}px`;
+  box.style.overflowY = "auto";
+}

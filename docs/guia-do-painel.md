@@ -134,6 +134,10 @@ Painel com muita opção as divide em abas (`tab`) e seções (`section`); a op�
 `showIf`. O motor mostra cada uma com o controle certo, guarda a escolha e manda o valor ao painel já com o padrão.
 Detalhes em [manifesto.md](manifesto.md#opções-do-painel-settings).
 
+Uma opção "Linhas" diz **quantas aparecem de uma vez**, não quantas existem: desenhe todas e chame
+`showRows(caixa, linhas)` (de `@overlay/kit/painel`) depois de cada desenho. O kit limita a altura da caixa às primeiras
+linhas e o resto rola por dentro do painel; use `maxLabel` ("Todas") no máximo e passe 0 para não limitar.
+
 Opção é sobre **o que o card mostra e como**: colunas, quantas linhas, ordem, filtro, cores. Mostrar, travar, recolher,
 tamanho, fundo e opacidade já são do motor: não repita. Regra de negócio, contas e listas longas vão para a página
 própria do addon.

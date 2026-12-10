@@ -74,3 +74,14 @@ button {
   padding: 2px 6px 2px 0;
   white-space: nowrap;
 }
+
+/* A caixa que rola quando há mais linhas que a opção "Linhas": o cabeçalho fica parado. */
+.rolagem {
+  scrollbar-width: thin;
+}
+
+.rolagem thead th {
+  position: sticky;
+  top: 0;
+  background: var(--overlay-panel-bg);
+}
