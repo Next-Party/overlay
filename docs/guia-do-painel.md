@@ -128,11 +128,15 @@ verdade nem pode pedir nada ao host: mostre um exemplo fixo. Sem exemplo, a pré
 
 ### 4. As opções do painel
 
-Declare em `settings` e leia em `state.options`. Os três tipos são `toggle` (liga e desliga), `choice` (de 2 a 8
-escolhas) e `range` (número entre `min` e `max`). O motor mostra cada um com o controle certo, guarda a escolha e manda
-o valor ao painel já com o padrão. Detalhes em [manifesto.md](manifesto.md#opções-do-painel-settings).
+Declare em `settings` e leia em `state.options`. Os tipos são `toggle` (liga e desliga), `choice` (de 2 a 8
+escolhas), `range` (número entre `min` e `max`), `multi` (várias escolhas, como as colunas de uma tabela) e `color`.
+Painel com muita opção as divide em abas (`tab`) e seções (`section`); a opção que só vale com outra ligada usa
+`showIf`. O motor mostra cada uma com o controle certo, guarda a escolha e manda o valor ao painel já com o padrão.
+Detalhes em [manifesto.md](manifesto.md#opções-do-painel-settings).
 
-Opção é sobre **como o card aparece**. Regra de negócio, contas e listas longas vão para a página própria do addon.
+Opção é sobre **o que o card mostra e como**: colunas, quantas linhas, ordem, filtro, cores. Mostrar, travar, recolher,
+tamanho, fundo e opacidade já são do motor: não repita. Regra de negócio, contas e listas longas vão para a página
+própria do addon.
 
 ### 5. Quando o painel precisa do teclado inteiro
 

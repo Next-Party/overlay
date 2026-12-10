@@ -6,7 +6,7 @@ import type { Preferences } from "./preferencias.ts";
 
 /**
  * Os controles do editor, à direita da tela: cada painel é um botão que liga e desliga, os ajustes que valem para todos
- * (opacidade e tamanho), encaixar na grade e o botão sobre o jogo. As opções de um painel ficam na engrenagem que
+ * (tamanho e fundo), encaixar na grade e o botão sobre o jogo. As opções de um painel ficam na engrenagem que
  * aparece em cima dele. "Concluir" (ou Esc) devolve o jogo. Arrastar pelo título muda o lugar (fica guardado neste PC);
  * duplo clique no título volta para a direita.
  */
@@ -112,7 +112,7 @@ export function EditorList({
         <section className="grupo">
           <h2>Todos os painéis</h2>
           <Range label="Tamanho" value={first.scale} min={LAYOUT_LIMITS.scale[0]} max={LAYOUT_LIMITS.scale[1]} onChange={(scale) => all({ scale })} />
-          <Range label="Opacidade" value={first.opacity} min={LAYOUT_LIMITS.opacity[0]} max={LAYOUT_LIMITS.opacity[1]} onChange={(opacity) => all({ opacity })} />
+          <Range label="Fundo" value={first.opacity} min={LAYOUT_LIMITS.opacity[0]} max={LAYOUT_LIMITS.opacity[1]} onChange={(opacity) => all({ opacity })} />
           <div className="opcao">
             <span>Encaixar na grade</span>
             <Switch label="Encaixar na grade" checked={prefs.snap} onChange={(snap) => onPrefs({ snap })} />

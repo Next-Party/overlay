@@ -74,12 +74,15 @@ export function PanelFrame({
   const content = height?.height ?? START_HEIGHT;
   const frameHeight = empty || collapsed ? 0 : layout.height === undefined ? content : Math.min(content, layout.height);
   const background = `color-mix(in srgb, var(--overlay-panel-bg) ${layout.opacity}%, transparent)`;
+  // A opacidade do painel inteiro (conteúdo junto); a do fundo vem acima.
+  const alpha = layout.alpha === undefined || layout.alpha >= 100 ? undefined : layout.alpha / 100;
   const style: CSSProperties = preview
-    ? ({ width, backgroundColor: background, zoom: layout.scale / 100 } as CSSProperties)
+    ? ({ width, backgroundColor: background, opacity: alpha, zoom: layout.scale / 100 } as CSSProperties)
     : {
         ...placePanel(layout, layout.scale / 100),
         width,
         backgroundColor: background,
+        opacity: alpha,
         // Escondido com `visibility`, nunca `display: none`: o quadro sem layout não mede o conteúdo, e o painel vazio
         // que abre (o mercado pelo atalho) nunca diria que cresceu.
         ...(hidden ? { visibility: "hidden" as const, pointerEvents: "none" as const } : {}),
@@ -95,7 +98,7 @@ export function PanelFrame({
     const side = editing ? (target.dataset.resize as "left" | "right" | undefined) : undefined;
     // As bordas mudam a largura ("w") ou a altura máxima ("h"); a alça do canto, o tamanho (escala).
     const edge = editing ? (target.dataset.size as "w" | "h" | undefined) : undefined;
-    const start = { x: layout.x, y: layout.y, scale: layout.scale };
+    const start = { x: layout.x, y: layout.y, scale: layout.scale, growUp: layout.growUp === true };
     const zoom = layout.scale / 100;
     const startWidth = width;
     const startHeight = layout.height ?? content;
@@ -106,7 +109,8 @@ export function PanelFrame({
       const dy = move.clientY - from.y;
       // O painel cresce a partir do ponto em que está preso: só a parte do lado da borda anda com o mouse.
       if (edge === "w") onChange({ width: startWidth + (growsRight ? dx : -dx) / zoom / Math.max(0.5, growsRight ? 1 - layout.x : layout.x) });
-      else if (edge === "h") onChange({ height: startHeight + dy / zoom / Math.max(0.5, 1 - layout.y) });
+      // Crescendo para cima, a borda da altura fica em cima e a base não anda: o painel cresce todo para o topo.
+      else if (edge === "h") onChange({ height: layout.growUp ? startHeight - dy / zoom : startHeight + dy / zoom / Math.max(0.5, 1 - layout.y) });
       else if (side) onChange({ scale: resizeTo(start, dx, size.width, side) });
       else {
         const place = dragTo(start, { dx, dy }, area, size);
@@ -238,7 +242,7 @@ export function PanelFrame({
             title="Largura (dois cliques voltam à do addon)"
             onDoubleClick={() => onChange?.({ width: undefined })}
           />
-          <span data-size="h" className="borda altura" title="Altura máxima (dois cliques soltam: o painel mostra tudo)" onDoubleClick={() => onChange?.({ height: undefined })} />
+          <span data-size="h" className={layout.growUp ? "borda altura topo" : "borda altura"} title="Altura máxima (dois cliques soltam: o painel mostra tudo)" onDoubleClick={() => onChange?.({ height: undefined })} />
         </>
       ) : null}
     </section>

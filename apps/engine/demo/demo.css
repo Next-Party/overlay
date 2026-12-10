@@ -55,3 +55,22 @@ button {
   font: inherit;
   cursor: pointer;
 }
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela th {
+  color: var(--overlay-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.tabela td,
+.tabela th {
+  padding: 2px 6px 2px 0;
+  white-space: nowrap;
+}
