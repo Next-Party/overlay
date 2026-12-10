@@ -203,7 +203,10 @@ function PanelCheck({ panel, theme }: { panel: InstalledPanel; theme: ThemeVaria
           router.post(key, { type: "init", addon: panel.addon, panel: panel.panel.id, role: "panel", theme: latest.current.theme, state: stateOf(key === previewKey) });
           return;
         case "height":
-          setHeights((current) => ({ ...current, [key]: { height: Math.max(0, message.height), empty: message.empty === true } }));
+          setHeights((current) => ({
+            ...current,
+            [key]: { height: Math.max(0, message.height), empty: message.empty === true, ...(message.width === undefined ? {} : { width: Math.max(0, Math.min(4000, message.width)) }) },
+          }));
           return;
         case "request":
           // Aqui não há host: anota o pedido e responde que é só verificação.
