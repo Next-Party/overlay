@@ -135,8 +135,10 @@ Painel com muita opção as divide em abas (`tab`) e seções (`section`); a op�
 Detalhes em [manifesto.md](manifesto.md#opções-do-painel-settings).
 
 Se o que o painel mostra muda de largura com as opções (colunas que a pessoa liga e desliga), conecte com
-`connectPanel({ autoWidth: true })`: o painel abre na largura que o conteúdo pede, com a `width` do manifesto como
-mínimo, até a pessoa escolher outra pela borda (dois cliques na borda voltam à automática).
+`connectPanel({ autoWidth: true })`: o painel abre exatamente na largura que o conteúdo pede, sem quebrar linha e sem
+sobra, nunca mais estreito que a barra de título (o nome e os botões inteiros) nem mais largo que 60% da tela, até a
+pessoa escolher outra pela borda (dois cliques na borda voltam à automática). A `width` do manifesto vale só antes da
+primeira medida. Use largura fixa (px, `ch`) nas colunas: largura em % não tem um "tamanho do conteúdo".
 
 Uma opção "Linhas" diz **quantas aparecem de uma vez**, não quantas existem: desenhe todas e chame
 `showRows(caixa, linhas)` (de `@overlay/kit/painel`) depois de cada desenho. O kit limita a altura da caixa às primeiras

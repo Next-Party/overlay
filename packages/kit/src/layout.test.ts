@@ -155,10 +155,12 @@ describe("largura do conteúdo", () => {
     expect(panelWidth(220, 300, 900, 1920, 100)).toBe(300);
   });
 
-  it("sem escolha, a do conteúdo, nunca menor que a do manifesto", () => {
+  it("sem escolha, exatamente a do conteúdo, nunca menor que a barra de título", () => {
     expect(panelWidth(220, undefined, 360, 1920, 100)).toBe(360);
-    expect(panelWidth(220, undefined, 150, 1920, 100)).toBe(220);
-    expect(panelWidth(220, undefined, undefined, 1920, 100)).toBe(220);
+    expect(panelWidth(220, undefined, 150, 1920, 100)).toBe(150);
+    expect(panelWidth(220, undefined, 50, 1920, 100, 118)).toBe(118);
+    // Sem a medida (painel sem autoWidth ou antes dela), a do manifesto.
+    expect(panelWidth(220, undefined, undefined, 1920, 100, 118)).toBe(220);
   });
 
   it("o teto é 60% da tela, no tamanho escolhido", () => {

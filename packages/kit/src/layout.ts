@@ -38,14 +38,15 @@ export const SIZE_LIMITS = { width: [160, 1600], height: [60, 1400] } as const;
 export const AUTO_WIDTH_SHARE = 0.6;
 
 /**
- * A largura do painel em px (antes do `scale`): a que a pessoa escolheu pela borda; sem ela, a que o conteúdo pediu
- * (`autoWidth`), entre a do manifesto e o teto de 60% da tela; sem nada, a do manifesto.
+ * A largura do painel em px (antes do `scale`): a que a pessoa escolheu pela borda; sem ela, exatamente a que o
+ * conteúdo pediu (`autoWidth`), nem mais estreita que a barra de título inteira (`floor`: o nome e os botões sem
+ * cortar) nem mais larga que 60% da tela; sem nada disso (painel sem `autoWidth`, ou antes da medida), a do manifesto.
  */
-export function panelWidth(manifest: number, chosen: number | undefined, natural: number | undefined, areaWidth: number, scale: number): number {
+export function panelWidth(manifest: number, chosen: number | undefined, natural: number | undefined, areaWidth: number, scale: number, floor = 0): number {
   if (chosen !== undefined) return chosen;
   if (natural === undefined || !Number.isFinite(natural)) return manifest;
-  const cap = Math.max(manifest, Math.floor((areaWidth * AUTO_WIDTH_SHARE) / Math.max(0.1, scale / 100)), SIZE_LIMITS.width[0]);
-  return Math.round(Math.min(SIZE_LIMITS.width[1], Math.max(manifest, Math.min(natural, cap))));
+  const cap = Math.max(floor, Math.floor((areaWidth * AUTO_WIDTH_SHARE) / Math.max(0.1, scale / 100)));
+  return Math.round(Math.min(SIZE_LIMITS.width[1], Math.max(floor, Math.min(natural, cap))));
 }
 
 /** O layout de todos os painéis, pela chave `addon/painel`. */

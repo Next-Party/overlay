@@ -25,8 +25,9 @@ export interface PanelOptions {
   autoHeight?: boolean;
   /**
    * Informa também a largura que o conteúdo pede, com cada linha inteira, sem quebrar (padrão: não). O motor abre o
-   * painel nessa largura, com a do manifesto como mínimo e um teto, até a pessoa escolher outra pela borda. Bom para
-   * tabela e lista cujas colunas a pessoa escolhe; texto corrido longo pediria a largura do teto.
+   * painel exatamente nessa largura (nunca mais estreito que a barra de título, nunca mais largo que 60% da tela) até a
+   * pessoa escolher outra pela borda. Bom para tabela e lista cujas colunas a pessoa escolhe; texto corrido longo
+   * pediria a largura do teto.
    */
   autoWidth?: boolean;
   /** Quanto espera a resposta de um pedido. */
